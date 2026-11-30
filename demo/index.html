@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Funnel — Mortgage Logic Systems</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:Arial,Helvetica,sans-serif;background:#EEF2F6;color:#1b2430;line-height:1.55;}
+    .demo-bar{background:#192032;color:#fff;font-size:13px;padding:10px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;}
+    .demo-bar b{color:#C99040;letter-spacing:1px;}
+    .demo-bar a{color:#C99040;}
+    .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;max-width:1180px;margin:28px auto;padding:0 4%;}
+    .card{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(20,30,50,.08);overflow:hidden;}
+    .lp-hero{background:linear-gradient(135deg,#0f5a5f,#137a6b);color:#fff;padding:34px 32px;}
+    .lp-brand{font-weight:900;font-size:15px;letter-spacing:1px;opacity:.9;margin-bottom:18px;}
+    .lp-hero h1{font-size:30px;line-height:1.15;margin-bottom:10px;}
+    .lp-hero p{opacity:.9;}
+    .trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:13px;opacity:.95;}
+    .form{padding:28px 32px 32px;}
+    .progress{height:6px;background:#e6ebf0;border-radius:3px;margin-bottom:22px;overflow:hidden;}
+    .progress i{display:block;height:100%;width:0;background:#137a6b;transition:width .3s;}
+    .q{display:none;}
+    .q.on{display:block;}
+    .q h2{font-size:21px;margin-bottom:6px;}
+    .q .hint{font-size:13px;color:#667;margin-bottom:16px;}
+    .opts{display:grid;gap:10px;}
+    .opt{border:2px solid #dbe2ea;border-radius:8px;padding:14px 16px;cursor:pointer;font-weight:600;background:#fff;text-align:left;font-size:15px;transition:border-color .15s,background .15s;}
+    .opt:hover{border-color:#137a6b;background:#f1faf8;}
+    input[type=text],input[type=tel],input[type=email]{width:100%;border:2px solid #dbe2ea;border-radius:8px;padding:13px 14px;font-size:15px;margin-bottom:10px;}
+    .go{width:100%;background:#137a6b;color:#fff;border:none;border-radius:8px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-top:6px;}
+    .small{font-size:11.5px;color:#778;margin-top:10px;}
+    .result{display:none;text-align:center;padding:10px 0;}
+    .result.on{display:block;}
+    .result .big{font-size:46px;}
+    .result h2{margin:8px 0;}
+    .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0;}
+    .slot{border:2px solid #137a6b;border-radius:6px;padding:10px 4px;font-weight:700;color:#137a6b;font-size:13px;cursor:pointer;}
+    .slot.sel{background:#137a6b;color:#fff;}
+    /* Behind the scenes panel */
+    .bts{background:#192032;color:#fff;padding:24px;border-radius:12px;position:sticky;top:20px;}
+    .bts h3{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#C99040;margin-bottom:4px;}
+    .bts .sub{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:18px;}
+    .ev{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);opacity:.25;transition:opacity .4s;}
+    .ev.lit{opacity:1;}
+    .ev .t{font-family:monospace;font-size:12px;color:#C99040;padding-top:2px;}
+    .ev b{display:block;font-size:14px;}
+    .ev span{font-size:12.5px;color:rgba(255,255,255,.65);}
+    .sms{background:#2b3550;border-radius:14px 14px 14px 4px;padding:10px 12px;margin-top:8px;font-size:13px;color:#fff;}
+    .tag{display:inline-block;font-size:11px;background:rgba(201,144,64,.2);border:1px solid rgba(201,144,64,.5);color:#E0B060;border-radius:3px;padding:1px 7px;margin:4px 4px 0 0;}
+    .reset{margin-top:16px;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:13px;}
+    @media (max-width:900px){.wrap{grid-template-columns:1fr;}.bts{position:static;}}
+  </style>
+</head>
+<body>
+  <div class="demo-bar">
+    <span><b>DEMO</b> &nbsp;A working example of the funnel we build for brokers. "Example Mortgages" is a fictional firm.</span>
+    <a href="/">← Mortgage Logic Systems</a>
+  </div>
+
+  <div class="wrap">
+    <!-- What the borrower sees -->
+    <div class="card">
+      <div class="lp-hero">
+        <div class="lp-brand">EXAMPLE MORTGAGES · LEEDS</div>
+        <h1>Remortgage due in the next 6 months? Find out what you could save.</h1>
+        <p>Answer 6 quick questions (60 seconds) and book a free call with a qualified adviser.</p>
+        <div class="trust"><span>✓ Whole-of-market advice</span><span>✓ No obligation</span><span>✓ Reply within 60 seconds</span></div>
+      </div>
+      <div class="form">
+        <div class="progress"><i id="bar"></i></div>
+
+        <div class="q on" data-k="goal"><h2>What are you looking to do?</h2><p class="hint">Question 1 of 6</p><div class="opts">
+          <button class="opt" data-v="remortgage">Remortgage my current home</button>
+          <button class="opt" data-v="ftb">Buy my first home</button>
+          <button class="opt" data-v="move">Move home</button>
+          <button class="opt" data-v="btl">Buy-to-let</button></div></div>
+
+        <div class="q" data-k="when"><h2>When do you need the mortgage?</h2><p class="hint">Question 2 of 6</p><div class="opts">
+          <button class="opt" data-v="0-3">Within 3 months</button>
+          <button class="opt" data-v="3-6">3–6 months</button>
+          <button class="opt" data-v="6+" data-bad="1">6+ months / just looking</button></div></div>
+
+        <div class="q" data-k="income"><h2>How do you earn your income?</h2><p class="hint">Question 3 of 6</p><div class="opts">
+          <button class="opt" data-v="employed">Employed</button>
+          <button class="opt" data-v="self">Self-employed (1+ year accounts)</button>
+          <button class="opt" data-v="none" data-bad="1">No regular income at the moment</button></div></div>
+
+        <div class="q" data-k="deposit"><h2>Deposit or equity available?</h2><p class="hint">Question 4 of 6</p><div class="opts">
+          <button class="opt" data-v="10+">10% or more</button>
+          <button class="opt" data-v="5-10">5–10%</button>
+          <button class="opt" data-v="<5" data-bad="1">Less than 5%</button></div></div>
+
+        <div class="q" data-k="credit"><h2>How would you describe your credit history?</h2><p class="hint">Question 5 of 6</p><div class="opts">
+          <button class="opt" data-v="clean">Clean</button>
+          <button class="opt" data-v="minor">A few minor issues (late payments)</button>
+          <button class="opt" data-v="major" data-bad="1">Recent CCJs / defaults / bankruptcy</button></div></div>
+
+        <div class="q" data-k="broker"><h2>Already working with another broker?</h2><p class="hint">Question 6 of 6</p><div class="opts">
+          <button class="opt" data-v="no">No</button>
+          <button class="opt" data-v="yes" data-bad="1">Yes, application already submitted</button></div></div>
+
+        <div class="q" data-k="contact"><h2>Where should we send your results?</h2><p class="hint">Last step: an adviser will text you within 60 seconds.</p>
+          <input type="text" id="nm" placeholder="First name" value="Sarah">
+          <input type="tel" placeholder="Mobile number" value="07700 900123">
+          <input type="email" placeholder="Email" value="sarah@example.com">
+          <button class="go" id="submit">See my options →</button>
+          <p class="small">Demo only: nothing is sent. Your home may be repossessed if you do not keep up repayments on your mortgage.</p></div>
+
+        <div class="result" id="ok"><div class="big">✅</div><h2>Great news, <span class="nm">Sarah</span>, you're a strong fit.</h2><p>Pick a time for your free 15-minute call:</p>
+          <div class="slots"><div class="slot">Tue 10:00</div><div class="slot">Tue 14:30</div><div class="slot">Wed 09:30</div><div class="slot">Wed 17:00</div><div class="slot">Thu 12:00</div><div class="slot">Fri 11:00</div></div>
+          <p class="small" id="booked"></p></div>
+
+        <div class="result" id="nurture"><div class="big">📬</div><h2>Thanks, <span class="nm">Sarah</span>. We'll be in touch.</h2><p>Based on your answers, now may be a bit early. We'll send you a short guide and check back closer to the time, so the adviser's calendar stays free for people ready to move now.</p></div>
+      </div>
+    </div>
+
+    <!-- What happens behind the scenes -->
+    <div class="bts">
+      <h3>Behind the scenes</h3>
+      <p class="sub">What the broker's system does automatically, live as you fill in the form.</p>
+      <div class="ev" id="e1"><div class="t">0:00</div><div><b>Lead captured from Meta ad</b><span>Answers saved, Pixel "Lead" event fired.</span></div></div>
+      <div class="ev" id="e2"><div class="t">0:02</div><div><b>Added to CRM + tagged</b><span id="tags"></span></div></div>
+      <div class="ev" id="e3"><div class="t">0:03</div><div><b>Qualification check (6 points)</b><span id="qual">—</span></div></div>
+      <div class="ev" id="e4"><div class="t">0:60</div><div><b>SMS sent automatically</b><div class="sms" id="smsTxt">—</div></div></div>
+      <div class="ev" id="e5"><div class="t">0:60</div><div><b>Email with booking link</b><span>"What to have ready for your call" checklist included.</span></div></div>
+      <div class="ev" id="e6"><div class="t">Booked</div><div><b>Appointment on broker's calendar</b><span>Reminders at 24h and 1h. If they don't show: auto re-book link in 10 min.</span></div></div>
+      <button class="reset" onclick="location.reload()">↺ Run the demo again</button>
+    </div>
+  </div>
+
+  <script>
+    var qs = [].slice.call(document.querySelectorAll('.q')), i = 0, answers = {}, bad = false;
+    var labels = {remortgage:'Remortgage',ftb:'First-time buyer',move:'Home mover',btl:'Buy-to-let',employed:'Employed',self:'Self-employed'};
+    function show(n){ qs.forEach(function(q,k){ q.classList.toggle('on',k===n); }); document.getElementById('bar').style.width = (n/(qs.length-1)*100)+'%'; }
+    function lit(id,delay){ setTimeout(function(){ document.getElementById(id).classList.add('lit'); }, delay); }
+    document.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click', function(){
+        var q = b.closest('.q'); answers[q.dataset.k] = b.dataset.v; if (b.dataset.bad) bad = true;
+        i++; show(i);
+      });
+    });
+    document.getElementById('submit').addEventListener('click', function(){
+      var name = document.getElementById('nm').value || 'there';
+      document.querySelectorAll('.nm').forEach(function(s){ s.textContent = name; });
+      document.querySelector('.form .q.on').classList.remove('on');
+      document.getElementById('bar').style.width = '100%';
+      document.getElementById('tags').innerHTML = ['<span class="tag">'+(labels[answers.goal]||answers.goal)+'</span>','<span class="tag">'+(labels[answers.income]||answers.income)+'</span>','<span class="tag">Timeline '+answers.when+'m</span>','<span class="tag">Source: Meta</span>'].join('');
+      document.getElementById('qual').textContent = bad ? 'Did not pass all 6 → nurture sequence (not on calendar).' : 'Passed all 6 → offered calendar slots.';
+      document.getElementById('smsTxt').textContent = bad
+        ? 'Hi ' + name + ', it\'s Dan at Example Mortgages. Thanks for your enquiry! I\'ve emailed you a quick guide. I\'ll check in nearer the time. Any questions, just reply here.'
+        : 'Hi ' + name + ', it\'s Dan at Example Mortgages. Got your enquiry! When does your current deal end? You can grab a 15-min call here: exm.co/book';
+      lit('e1',0); lit('e2',500); lit('e3',1000); lit('e4',1600); lit('e5',2100);
+      document.getElementById(bad ? 'nurture' : 'ok').classList.add('on');
+    });
+    document.querySelectorAll('.slot').forEach(function(s){
+      s.addEventListener('click', function(){
+        document.querySelectorAll('.slot').forEach(function(x){ x.classList.remove('sel'); }); s.classList.add('sel');
+        document.getElementById('booked').textContent = 'Booked for ' + s.textContent + '. Confirmation sent by SMS and email.';
+        lit('e6',200);
+      });
+    });
+  </script>
+</body>
+</html>
