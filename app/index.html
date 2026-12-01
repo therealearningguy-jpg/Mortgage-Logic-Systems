@@ -359,7 +359,7 @@ let qFilter="all";
 function vApprove(){
   const items=state.prospects.filter(p=>["Draft","Approved"].includes(p.status)&&(qFilter==="all"||p.channel===qFilter)).sort((a,b)=>(a.status==="Approved")-(b.status==="Approved")||(a.n||0)-(b.n||0));
   const chans=[...new Set(state.prospects.map(p=>p.channel))];
-  return `<div class="page-h"><div><h1>Approve</h1><p>Approved messages are sent from yaqoob@ or the MLS accounts. Nothing goes out without your tap.</p></div></div>
+  return `<div class="page-h"><div><h1>Approve</h1><p>Approve here, then tell Claude "send approved". Messages go out from yaqoob@ or the MLS accounts, and nothing is sent without your approval.</p></div></div>
   <div class="tools">${["all",...chans].map(ch=>`<button class="chip" data-qf="${esc(ch)}" aria-pressed="${qFilter===ch}">${esc(ch==="all"?"All":ch)}</button>`).join("")}</div>
   <div class="queue">${items.length?items.map(p=>{
     const locked=p.status==="Approved";
@@ -369,7 +369,7 @@ function vApprove(){
       ${p.facts.length?`<ul class="facts">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
       ${p.channel==="Email"?`<div class="field"><label for="sub-${esc(p.id)}">Subject</label><input id="sub-${esc(p.id)}" data-f="subject" value="${esc(p.subject||"")}" ${locked?"readonly":""}></div>`:""}
       <div class="field"><label for="body-${esc(p.id)}">${p.channel==="Email"?"Email":"Message"}${p.email?` → ${esc(p.email)}`:p.instagram?` → @${esc(p.instagram)}`:""}</label><textarea id="body-${esc(p.id)}" data-f="body" ${locked?"readonly":""}>${esc(p.body||"")}</textarea></div>
-      <div class="row">${locked?`<button class="btn" data-act="unapprove">Undo approval</button><span class="hint">Approved. Claude sends it at the next run, or say "send approved".</span>`
+      <div class="row">${locked?`<button class="btn" data-act="unapprove">Undo approval</button><span class="hint">Approved. Tell Claude "send approved" and it goes out.</span>`
         :`<button class="btn primary" data-act="approve">Approve</button><button class="btn" data-act="save">Save edits</button><button class="btn ghost" data-act="skip">Skip</button>`}</div>
     </article>`}).join(""):`<div class="card empty">You're all caught up. Tomorrow's 10 brokers arrive at 8:30.</div>`}</div>`;
 }
