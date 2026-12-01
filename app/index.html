@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1E2D4E">
+<title>MLS Command Centre</title>
+<link rel="manifest" href="/app/manifest.json">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MLS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: left rail (desktop) / bottom bar (phone) + content column. Navy + MLS orange, light & dark. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --sunken:#E8ECF3; --ink:#121A2A; --muted:#5A6477; --line:#D8DEE9;
+  --navy:#1E2D4E; --navy-ink:#FFFFFF; --accent:#EA580C; --accent-ink:#FFFFFF; --accent-soft:#FDEBDD;
+  --good:#15784B; --good-soft:#DCF2E6; --warn:#9A5800; --warn-soft:#FBEED3; --bad:#B42318; --bad-soft:#FBE1DE; --info:#2A52A3; --info-soft:#E0E8F8;
+  --display:'Barlow Condensed',Impact,'Arial Narrow',sans-serif; --body:Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --r:12px; --shadow:0 1px 2px rgba(18,26,42,.06),0 8px 24px rgba(18,26,42,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C111C; --surface:#141B2B; --sunken:#1B2336; --ink:#E7ECF5; --muted:#97A2B7; --line:#273148;
+  --navy:#16213A; --navy-ink:#E7ECF5; --accent:#F47B37; --accent-ink:#170C04; --accent-soft:#38220F;
+  --good:#5ED39A; --good-soft:#123326; --warn:#F2B451; --warn-soft:#382A10; --bad:#F38A80; --bad-soft:#3B1815; --info:#8FB0F0; --info-soft:#182644;
+  --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C111C; --surface:#141B2B; --sunken:#1B2336; --ink:#E7ECF5; --muted:#97A2B7; --line:#273148;
+  --navy:#16213A; --navy-ink:#E7ECF5; --accent:#F47B37; --accent-ink:#170C04; --accent-soft:#38220F;
+  --good:#5ED39A; --good-soft:#123326; --warn:#F2B451; --warn-soft:#382A10; --bad:#F38A80; --bad-soft:#3B1815; --info:#8FB0F0; --info-soft:#182644;
+  --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--info)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+/* rail */
+.rail{position:sticky;top:0;height:100vh;background:var(--navy);color:var(--navy-ink);display:flex;flex-direction:column;padding:20px 14px;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.mark{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:800 15px var(--display);letter-spacing:.3px;flex:none}
+.logo b{font:800 17px/1.05 var(--display);letter-spacing:.5px;text-transform:uppercase}
+.logo b span{color:var(--accent)}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;opacity:.78;font-weight:600}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.07)}
+.nav a[aria-current="page"]{opacity:1;background:rgba(255,255,255,.12)}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .badge{margin-left:auto;background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;min-width:20px;text-align:center}
+.rail-foot{margin-top:auto;font-size:12px;opacity:.75;display:grid;gap:8px;padding:0 8px}
+.sync{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#8a93a6;flex:none}
+.dot.ok{background:#3ccf86}.dot.busy{background:#f5b041}.dot.err{background:#ef5b4b}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:12px;text-align:left}
+/* main */
+main{min-width:0;padding-block:24px 96px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.inner{max-width:1120px;margin:0 auto;display:grid;gap:20px}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-h h1{font:800 34px/1 var(--display);letter-spacing:.3px;margin:0;text-transform:uppercase;text-wrap:balance}
+.page-h p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:18px}
+/* hero */
+.hero{background:var(--navy);color:var(--navy-ink);border-radius:16px;padding:22px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:22px;align-items:center}
+.hero h2{font:800 32px/1.02 var(--display);margin:0;text-transform:uppercase;text-wrap:balance}
+.hero p{margin:6px 0 0;opacity:.78}
+.money{font:800 44px/1 var(--display);margin-top:14px;font-variant-numeric:tabular-nums}
+.money small{font:600 14px var(--body);opacity:.7;margin-left:6px}
+.prog{height:10px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .6s ease}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:800 30px/1 var(--display);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;letter-spacing:.7px;text-transform:uppercase;opacity:.75}
+.kpi em{font-style:normal;font-size:12px;opacity:.7;display:block;margin-top:2px}
+/* needs-you list */
+.section-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.section-h h3{margin:0;font:800 20px var(--display);text-transform:uppercase;letter-spacing:.4px}
+.todo{display:grid;gap:10px}
+.todo-item{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px 12px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left;width:100%}
+.todo-item:hover{border-color:var(--muted)}
+.stripe{align-self:stretch;border-radius:12px 0 0 12px}
+.todo-item b{display:block}
+.todo-item span{color:var(--muted);font-size:13px}
+.s-accent{background:var(--accent)}.s-good{background:var(--good)}.s-info{background:var(--info)}.s-warn{background:var(--warn)}.s-bad{background:var(--bad)}
+/* pills */
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st-Draft{background:var(--sunken);color:var(--muted)}.st-Approved{background:var(--info-soft);color:var(--info)}
+.st-Warming{background:var(--info-soft);color:var(--info)}.st-Sent{background:var(--warn-soft);color:var(--warn)}
+.st-Replied{background:var(--accent-soft);color:var(--accent)}.st-Call{background:var(--good-soft);color:var(--good)}
+.st-Client{background:var(--good);color:var(--surface)}.st-Not{background:var(--bad-soft);color:var(--bad)}.st-Nurture{background:var(--sunken);color:var(--muted)}
+.chan{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}
+/* approve cards */
+.queue{display:grid;gap:14px}
+.qcard{display:grid;gap:12px;padding:18px}
+.qhead{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.qhead .who{flex:1;min-width:0}
+.who h4{margin:0;font-size:16px}
+.who .sub{color:var(--muted);font-size:13px}
+.hook{background:var(--accent-soft);border-radius:10px;padding:9px 12px;font-size:13px}
+.hook b{color:var(--accent)}
+.facts{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;columns:2;column-gap:28px}
+.field{display:grid;gap:5px}
+.field label{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field input,.field textarea,.field select{width:100%;background:var(--sunken);border:1px solid var(--line);border-radius:9px;padding:10px 12px;line-height:1.55}
+.field textarea{min-height:210px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.hint{font-size:12px;color:var(--muted)}
+.copy{font-size:12px;color:var(--muted);background:var(--sunken);border-radius:6px;padding:3px 8px;border:0;cursor:pointer}
+:is(a,button,input,select,textarea,.todo-item):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* filters */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font-weight:600;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* board */
+.board-wrap{overflow-x:auto;padding-bottom:6px}
+.board{display:grid;grid-template-columns:repeat(7,minmax(200px,1fr));gap:10px;min-width:1400px}
+.col{background:var(--sunken);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start}
+.col h5{margin:0;display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:3px;cursor:pointer;text-align:left;width:100%}
+.mini:hover{border-color:var(--muted)}
+.mini b{font-size:13.5px}.mini span{font-size:12px;color:var(--muted)}
+/* table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(8,12,20,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);z-index:41;overflow:auto;padding:22px;padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;align-content:start;box-shadow:-10px 0 40px rgba(0,0,0,.2)}
+.drawer h2{margin:0;font:800 28px/1.05 var(--display);text-transform:uppercase}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:13.5px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.timeline{display:grid;gap:8px;border-left:2px solid var(--line);padding-left:14px}
+.timeline div{font-size:13px}.timeline time{display:block;font-size:11.5px;color:var(--muted)}
+/* feed */
+.feed div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:11px 16px;border-top:1px solid var(--line)}
+.feed div:first-child{border-top:0}
+.feed time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.note{background:var(--sunken);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.note b{color:var(--ink)}
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-weight:600;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+/* connect screen */
+.connect{min-height:100vh;display:grid;place-items:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px}
+.connect .card{max-width:520px;width:100%;padding:28px;display:grid;gap:16px}
+.connect h1{font:800 34px/1 var(--display);margin:0;text-transform:uppercase}
+.connect ol{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:6px;font-size:13.5px}
+.err{color:var(--bad);font-size:13px}
+/* phone */
+.tabbar{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{display:none}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);color:var(--navy-ink);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around}
+  .tabbar a{color:inherit;text-decoration:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;opacity:.75;padding:6px 8px;position:relative}
+  .tabbar a[aria-current="page"]{opacity:1;color:var(--accent)}
+  .tabbar svg{width:20px;height:20px}
+  .tabbar .badge{position:absolute;top:0;right:2px;background:var(--accent);color:var(--accent-ink);font-size:10px;border-radius:999px;padding:0 5px}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:18px}
+  .hero{grid-template-columns:1fr}
+  .page-h h1{font-size:28px}
+  .facts{columns:1}
+}
+@media (max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.feed div{grid-template-columns:1fr;gap:2px}.kv{grid-template-columns:1fr}.money{font-size:38px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- Connect -->
+<div class="connect" id="connect" hidden>
+  <div class="card">
+    <div class="row"><div class="mark">MLS</div><h1>Command Centre</h1></div>
+    <p style="margin:0;color:var(--muted)">Your pipeline is stored privately in your GitHub account (<b>mls-pipeline</b>). Connect this device once with a private access key.</p>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a></li>
+      <li>Name: <b>MLS app</b>. Expiration: <b>1 year</b></li>
+      <li>Repository access: <b>Only select repositories</b> → <b>mls-pipeline</b></li>
+      <li>Permissions → Repository → <b>Contents: Read and write</b></li>
+      <li>Generate, copy the token, paste it below</li>
+    </ol>
+    <form id="connectForm" class="field" autocomplete="off">
+      <label for="tokenInput">Access key</label>
+      <input id="tokenInput" type="password" placeholder="github_pat_…" required>
+      <p class="hint" style="margin:0">Stays on this device only. It's sent nowhere except GitHub.</p>
+      <div class="row" style="margin-top:6px"><button class="btn primary" type="submit" id="connectBtn">Connect</button><span class="err" id="connectErr" role="alert"></span></div>
+    </form>
+  </div>
+</div>
+
+<!-- App -->
+<div class="app" id="app" hidden>
+  <aside class="rail">
+    <div class="logo"><div class="mark">MLS</div><b>Command<br><span>Centre</span></b></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="rail-foot">
+      <div class="sync"><span class="dot" id="syncDot"></span><span id="syncText">Loading…</span></div>
+      <button class="linkbtn" id="refreshBtn">Refresh now</button>
+      <button class="linkbtn" id="themeBtn">Switch theme</button>
+      <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
+      <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
+    </div>
+  </aside>
+  <main><div class="inner" id="view"></div></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div id="drawerRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(()=>{
+"use strict";
+const REPO="therealearningguy-jpg/mls-pipeline", PATH="data/pipeline.json", API=`https://api.github.com/repos/${REPO}/contents/${PATH}`;
+const TKEY="mls_gh_token";
+const STAGES=["Draft","Approved","Warming up","Sent","Replied","Call booked","Client"];
+const OTHER=["Not interested","Nurture"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+let token=null, state=null, sha=null, saving=false, lastLoad=0;
+
+/* ---------- storage ---------- */
+function getToken(){try{return localStorage.getItem(TKEY)}catch(e){return null}}
+function setToken(t){try{t?localStorage.setItem(TKEY,t):localStorage.removeItem(TKEY)}catch(e){}}
+function b64decode(b){const bin=atob(b.replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+function b64encode(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin)}
+
+/* ---------- GitHub data layer ---------- */
+async function gh(method,body){
+  const r=await fetch(API+(method==="GET"?`?ref=main&t=${Date.now()}`:""),{method,headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  if(!r.ok){const e=new Error(`GitHub ${r.status}`);e.status=r.status;throw e}
+  return r.json();
+}
+async function load(silent){
+  if(!silent)setSync("busy","Syncing…");
+  const j=await gh("GET");
+  sha=j.sha; state=JSON.parse(b64decode(j.content)); lastLoad=Date.now();
+  normalise(); setSync("ok","Up to date · "+timeShort(new Date()));
+}
+function normalise(){
+  state.prospects=state.prospects||[]; state.activity=state.activity||[]; state.clients=state.clients||[];
+  state.goal=state.goal||{clients:3,fee:700}; state.settings=state.settings||{};
+  state.prospects.forEach(p=>{p.history=p.history||[]; p.facts=p.facts||[];});
+}
+/* mutate(fn): apply fn to fresh state and save; retries once on conflict */
+async function mutate(fn,logText){
+  if(saving){toast("Still saving, try again in a moment");return false}
+  saving=true; setSync("busy","Saving…");
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      if(attempt>0||Date.now()-lastLoad>15000) await load(true);
+      fn(state);
+      if(logText) state.activity.push({at:new Date().toISOString(),text:logText});
+      if(state.activity.length>500) state.activity=state.activity.slice(-500);
+      state.updatedAt=new Date().toISOString();
+      const res=await gh("PUT",{message:logText||"Update from MLS app",content:b64encode(JSON.stringify(state,null,1)),sha,branch:"main"});
+      sha=res.content.sha; lastLoad=Date.now(); saving=false; setSync("ok","Saved · "+timeShort(new Date())); render(); return true;
+    }catch(e){
+      if(e.status===409||e.status===422){continue}
+      saving=false; handleErr(e); return false;
+    }
+  }
+  saving=false; setSync("err","Couldn't save"); toast("Someone else changed the data at the same time. Refreshed, so please try again."); render(); return false;
+}
+function handleErr(e){
+  if(e.status===401||e.status===403){setSync("err","Access key rejected");toast("Your access key was rejected or expired. Reconnect this device.");setToken(null);setTimeout(showConnect,1200);return}
+  if(e.status===404){setSync("err","Data file not found");toast("Can't find mls-pipeline/data/pipeline.json. Check the key has access to that repository.");return}
+  setSync("err","Offline? Retrying…"); toast("Couldn't reach GitHub. Check your connection.");
+}
+
+/* ---------- helpers ---------- */
+function setSync(kind,text){$("#syncDot").className="dot "+kind;$("#syncText").textContent=text}
+let tt; function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+function timeShort(d){return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+function fmt(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return esc(iso);return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" · "+timeShort(d)}
+function daysSince(iso){if(!iso)return Infinity;return (Date.now()-new Date(iso).getTime())/864e5}
+function stCls(s){return "st-"+String(s||"Draft").split(" ")[0]}
+function pill(s){return `<span class="pill ${stCls(s)}">${esc(s==="Draft"?"To approve":s)}</span>`}
+function money(n){return "£"+Math.round(n).toLocaleString("en-GB")}
+const byId=id=>state.prospects.find(p=>p.id===id);
+function mrr(){return state.clients.filter(c=>c.status!=="Cancelled").reduce((a,c)=>a+(+c.fee||0),0)}
+function counts(){
+  const P=state.prospects, has=s=>P.filter(p=>s.includes(p.status)).length;
+  return {total:P.length,queue:has(["Draft"]),contacted:P.filter(p=>p.sentAt||["Sent","Replied","Call booked","Client","Not interested","Nurture"].includes(p.status)).length,
+    replied:has(["Replied","Call booked","Client"]),calls:has(["Call booked","Client"]),clients:state.clients.filter(c=>c.status!=="Cancelled").length};
+}
+function needsYou(){
+  const out=[];
+  state.prospects.forEach(p=>{
+    if(p.status==="Call booked") out.push({o:0,s:"s-good",t:`Call booked: ${p.contact}, ${p.firm}`,d:p.callAt?fmt(p.callAt):(p.lastNote||"See details"),id:p.id});
+    if(p.status==="Replied") out.push({o:1,s:"s-accent",t:`Reply from ${p.contact} (${p.firm})`,d:p.lastNote||"Draft reply waiting in Zoho",id:p.id});
+    if(p.status==="Warming up"&&p.dmDue&&new Date(p.dmDue)<=new Date(Date.now()+864e5)) out.push({o:3,s:"s-info",t:`DM due: ${p.firm}`,d:"Instagram warm-up done. Ready for the DM",id:p.id});
+    if(p.status==="Sent"&&daysSince(p.sentAt)>=3&&!p.followUpSent) out.push({o:4,s:"s-warn",t:`Follow-up due: ${p.contact}, ${p.firm}`,d:`Contacted ${Math.floor(daysSince(p.sentAt))} days ago, no reply yet`,id:p.id});
+  });
+  const q=state.prospects.filter(p=>p.status==="Draft").length;
+  if(q) out.push({o:2,s:"s-accent",t:`${q} message${q>1?"s":""} to approve`,d:"Read, tweak if you like, tap Approve",go:"#approve"});
+  return out.sort((a,b)=>a.o-b.o);
+}
+
+/* ---------- navigation ---------- */
+const ICONS={
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  approve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>',
+  pipeline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>',
+  prospects:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>',
+  clients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>'};
+const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["clients","Clients"],["activity","Activity"]];
+function route(){const h=(location.hash||"#today").slice(1);return ROUTES.some(r=>r[0]===h)?h:"today"}
+function renderNav(){
+  const r=route(), q=state?counts().queue:0;
+  const item=([k,l],mobile)=>`<a href="#${k}" ${k===r?'aria-current="page"':""}>${ICONS[k]}<span>${l}</span>${k==="approve"&&q?`<span class="badge">${q}</span>`:""}</a>`;
+  $("#nav").innerHTML=ROUTES.map(x=>item(x)).join("");
+  $("#tabbar").innerHTML=ROUTES.filter(x=>x[0]!=="prospects").map(x=>item(x,true)).join("");
+}
+
+/* ---------- views ---------- */
+function vToday(){
+  const c=counts(), g=state.goal, target=(g.clients||3)*(g.fee||700), m=mrr();
+  const daysLeft=g.deadline?Math.max(0,Math.ceil((new Date(g.deadline)-Date.now())/864e5)):null;
+  const todo=needsYou();
+  const rr=c.contacted?Math.round(c.replied/c.contacted*100):0;
+  return `<div class="page-h"><div><h1>Today</h1><p>${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</p></div></div>
+  <section class="hero" aria-label="Goal">
+    <div><h2>${esc(g.title||"3 Founding Partners")}</h2><p>${esc(g.sub||"")}</p>
+      <div class="money">${money(m)}<small>/ ${money(target)} a month</small></div>
+      <div class="prog"><i style="width:${Math.min(100,target?m/target*100:0)}%"></i></div>
+      <p style="font-size:13px">${daysLeft!==null?`${daysLeft} days to deadline · `:""}${c.clients} of ${g.clients||3} clients signed</p></div>
+    <div class="kpis">
+      <div class="kpi"><b>${c.total}</b><span>Researched</span></div>
+      <div class="kpi"><b>${c.contacted}</b><span>Contacted</span></div>
+      <div class="kpi"><b>${c.replied}</b><span>Replies</span><em>${rr}% reply rate</em></div>
+      <div class="kpi"><b>${c.calls}</b><span>Calls booked</span></div>
+      <div class="kpi"><b>${c.queue}</b><span>To approve</span></div>
+      <div class="kpi"><b>${c.clients}</b><span>Clients</span></div>
+    </div>
+  </section>
+  <section><div class="section-h"><h3>Needs you</h3></div>
+    <div class="todo">${todo.length?todo.map(t=>`<button class="todo-item" ${t.id?`data-open="${esc(t.id)}"`:`data-go="${esc(t.go)}"`}><span class="stripe ${t.s}"></span><span><b>${esc(t.t)}</b><span>${esc(t.d)}</span></span><span aria-hidden="true">›</span></button>`).join(""):`<div class="card empty">Nothing needs you right now. New prospects arrive every morning at 8:30.</div>`}</div>
+  </section>
+  <section class="card"><div class="pad section-h" style="margin:0"><h3>Latest activity</h3><a href="#activity">See all</a></div>${feed(6)}</section>`;
+}
+let qFilter="all";
+function vApprove(){
+  const items=state.prospects.filter(p=>["Draft","Approved"].includes(p.status)&&(qFilter==="all"||p.channel===qFilter)).sort((a,b)=>(a.status==="Approved")-(b.status==="Approved")||(a.n||0)-(b.n||0));
+  const chans=[...new Set(state.prospects.map(p=>p.channel))];
+  return `<div class="page-h"><div><h1>Approve</h1><p>Approved messages are sent from yaqoob@ or the MLS accounts. Nothing goes out without your tap.</p></div></div>
+  <div class="tools">${["all",...chans].map(ch=>`<button class="chip" data-qf="${esc(ch)}" aria-pressed="${qFilter===ch}">${esc(ch==="all"?"All":ch)}</button>`).join("")}</div>
+  <div class="queue">${items.length?items.map(p=>{
+    const locked=p.status==="Approved";
+    return `<article class="card qcard" data-id="${esc(p.id)}">
+      <div class="qhead"><div class="who"><h4>${esc(p.contact)}, ${esc(p.firm)}</h4><div class="sub">${esc(p.role||"")} · ${esc(p.city||"")}${p.est?" · est. "+esc(p.est):""}</div></div><span class="chan">${esc(p.channel)}</span>${pill(p.status)}</div>
+      <div class="hook"><b>Hook:</b> ${esc(p.hook||"")}</div>
+      ${p.facts.length?`<ul class="facts">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+      ${p.channel==="Email"?`<div class="field"><label for="sub-${esc(p.id)}">Subject</label><input id="sub-${esc(p.id)}" data-f="subject" value="${esc(p.subject||"")}" ${locked?"readonly":""}></div>`:""}
+      <div class="field"><label for="body-${esc(p.id)}">${p.channel==="Email"?"Email":"Message"}${p.email?` → ${esc(p.email)}`:p.instagram?` → @${esc(p.instagram)}`:""}</label><textarea id="body-${esc(p.id)}" data-f="body" ${locked?"readonly":""}>${esc(p.body||"")}</textarea></div>
+      <div class="row">${locked?`<button class="btn" data-act="unapprove">Undo approval</button><span class="hint">Approved. Claude sends it at the next run, or say "send approved".</span>`
+        :`<button class="btn primary" data-act="approve">Approve</button><button class="btn" data-act="save">Save edits</button><button class="btn ghost" data-act="skip">Skip</button>`}</div>
+    </article>`}).join(""):`<div class="card empty">You're all caught up. Tomorrow's 10 brokers arrive at 8:30.</div>`}</div>`;
+}
+let pSearch="";
+function vPipeline(){
+  const list=state.prospects.filter(match);
+  const cols=[...STAGES,"Closed"];
+  return `<div class="page-h"><div><h1>Pipeline</h1><p>${state.prospects.length} brokers · tap a card for details</p></div></div>
+  <div class="tools"><input class="search" id="pSearch" placeholder="Search firm, name or city" value="${esc(pSearch)}" aria-label="Search"></div>
+  <div class="board-wrap"><div class="board">${cols.map(st=>{
+    const items=list.filter(p=>st==="Closed"?OTHER.includes(p.status):p.status===st);
+    return `<div class="col"><h5>${esc(st==="Draft"?"To approve":st)}<span>${items.length}</span></h5>${items.map(p=>`<button class="mini" data-open="${esc(p.id)}"><b>${esc(p.firm)}</b><span>${esc(p.contact)} · ${esc(p.channel)}</span>${p.lastNote?`<span>${esc(p.lastNote)}</span>`:""}</button>`).join("")||`<span class="hint">None</span>`}</div>`}).join("")}</div></div>`;
+}
+function match(p){const s=pSearch.trim().toLowerCase();return !s||[p.firm,p.contact,p.city,p.email].join(" ").toLowerCase().includes(s)}
+function vProspects(){
+  const list=state.prospects.filter(match).sort((a,b)=>(b.n||0)-(a.n||0));
+  return `<div class="page-h"><div><h1>Prospects</h1><p>Every broker researched so far</p></div></div>
+  <div class="tools"><input class="search" id="pSearch" placeholder="Search firm, name or city" value="${esc(pSearch)}" aria-label="Search"></div>
+  <div class="card tbl-wrap"><table><thead><tr><th>#</th><th>Firm</th><th>Contact</th><th>City</th><th>Channel</th><th>Stage</th><th>Last update</th></tr></thead><tbody>
+  ${list.map(p=>`<tr class="click" data-open="${esc(p.id)}" tabindex="0"><td class="num">${esc(p.n)}</td><td><b>${esc(p.firm)}</b></td><td>${esc(p.contact)}</td><td>${esc(p.city)}</td><td>${esc(p.channel)}</td><td>${pill(p.status)}</td><td class="hint">${esc(p.lastNote||"")}</td></tr>`).join("")||`<tr><td colspan="7" class="empty">No matches</td></tr>`}
+  </tbody></table></div>`;
+}
+function vClients(){
+  const m=mrr();
+  return `<div class="page-h"><div><h1>Clients</h1><p>${money(m)} monthly recurring · ${money(m*12)} a year</p></div></div>
+  <div class="card tbl-wrap"><table><thead><tr><th>Client</th><th>Started</th><th class="num">Monthly</th><th>Status</th><th></th></tr></thead><tbody>
+  ${state.clients.map((c,i)=>`<tr><td><b>${esc(c.firm)}</b><div class="hint">${esc(c.contact||"")}</div></td><td>${esc(c.start||"")}</td><td class="num">${money(+c.fee||0)}</td><td>${esc(c.status||"Active")}</td><td><button class="btn sm ghost" data-cidx="${i}">${c.status==="Cancelled"?"Reactivate":"Mark cancelled"}</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">No clients yet. Your first one goes here.</td></tr>`}
+  </tbody></table></div>
+  <form class="card pad" id="clientForm" style="display:grid;gap:12px">
+    <div class="section-h" style="margin:0"><h3>Add a client</h3></div>
+    <div class="row" style="align-items:flex-end">
+      <div class="field" style="flex:2;min-width:180px"><label for="cFirm">Firm</label><input id="cFirm" required></div>
+      <div class="field" style="flex:1.5;min-width:150px"><label for="cContact">Contact</label><input id="cContact"></div>
+      <div class="field" style="flex:1;min-width:120px"><label for="cFee">Monthly £</label><input id="cFee" type="number" min="0" value="700" required></div>
+      <div class="field" style="flex:1;min-width:140px"><label for="cStart">Start date</label><input id="cStart" type="date" required></div>
+      <button class="btn primary" type="submit">Add client</button>
+    </div></form>`;
+}
+function feed(limit){
+  const a=state.activity.slice().sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,limit||300);
+  return `<div class="feed">${a.map(x=>`<div><time>${fmt(x.at)}</time><span>${esc(x.text)}</span></div>`).join("")||`<div class="empty" style="display:block">No activity yet</div>`}</div>`;
+}
+function vActivity(){return `<div class="page-h"><div><h1>Activity</h1><p>Everything Claude and you have done</p></div></div><section class="card">${feed()}</section>`}
+
+/* ---------- drawer ---------- */
+function openDrawer(id){
+  const p=byId(id); if(!p)return;
+  const web=safeUrl(p.website&&!/^https?:/i.test(p.website)?"https://"+p.website:p.website);
+  const links=[web&&`<a href="${esc(web)}" target="_blank" rel="noopener">Website</a>`,p.email&&`<button class="copy" data-copy="${esc(p.email)}">${esc(p.email)} ⧉</button>`,
+    p.instagram&&`<a href="https://www.instagram.com/${encodeURIComponent(p.instagram)}/" target="_blank" rel="noopener">@${esc(p.instagram)}</a>`,
+    p.linkedin&&`<a href="https://www.linkedin.com/${p.linkedin.match(/^[a-z]/)&&p.channel!=="LinkedIn"?"company":"in"}/${encodeURIComponent(p.linkedin)}/" target="_blank" rel="noopener">LinkedIn</a>`].filter(Boolean).join(" · ");
+  $("#drawerRoot").innerHTML=`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(p.firm)}">
+    <div class="row" style="justify-content:space-between"><span class="hint">#${esc(p.n)} · ${esc(p.batch||"")}</span><button class="btn sm" data-close>Close</button></div>
+    <div><h2>${esc(p.firm)}</h2><div class="row" style="margin-top:6px">${pill(p.status)}<span class="chan">${esc(p.channel)}</span></div></div>
+    <dl class="kv"><dt>Contact</dt><dd>${esc(p.contact)} (${esc(p.role||"")})</dd><dt>Location</dt><dd>${esc(p.city||"")}</dd><dt>Established</dt><dd>${esc(p.est||"")}</dd><dt>Reach</dt><dd>${links||"—"}</dd>${p.notes?`<dt>Research notes</dt><dd>${esc(p.notes)}</dd>`:""}</dl>
+    <div class="hook"><b>Hook:</b> ${esc(p.hook||"")}</div>
+    ${p.facts.length?`<ul class="facts" style="columns:1">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+    ${p.prep?`<div class="note"><b>Call prep</b><br>${esc(p.prep).replace(/\n/g,"<br>")}</div>`:""}
+    <div class="field"><label for="dStage">Stage</label><select id="dStage">${[...STAGES,...OTHER].map(s=>`<option ${s===p.status?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+    <div class="field"><label for="dNote">Your notes</label><textarea id="dNote" style="min-height:110px" placeholder="Call notes, objections, next step…">${esc(p.myNotes||"")}</textarea></div>
+    <div class="row"><button class="btn primary" id="dSave">Save</button><span class="hint">Saved to your private GitHub</span></div>
+    ${p.body?`<details><summary class="hint" style="cursor:pointer">Message ${p.status==="Draft"?"(to approve)":"sent"}</summary><div class="note" style="white-space:pre-wrap;margin-top:8px">${p.subject?`<b>${esc(p.subject)}</b>\n\n`:""}${esc(p.body)}</div></details>`:""}
+    <section><div class="section-h"><h3 style="font-size:16px">History</h3></div><div class="timeline">${(p.history||[]).slice().reverse().map(h=>`<div><time>${fmt(h.at)}</time>${esc(h.text)}</div>`).join("")||`<div class="hint">No history yet</div>`}</div></section>
+  </aside>`;
+  const dr=$(".drawer"); dr.focus?.();
+  $("#dSave").onclick=async()=>{
+    const stage=$("#dStage").value, note=$("#dNote").value;
+    const ok=await mutate(s=>{const x=s.prospects.find(q=>q.id===id); if(!x)return; if(x.status!==stage){x.history.push({at:new Date().toISOString(),text:`Moved to ${stage}`}); x.status=stage; if(stage==="Client"&&!s.clients.some(c=>c.prospectId===id)) s.clients.push({prospectId:id,firm:x.firm,contact:x.contact,fee:s.goal.fee||700,start:new Date().toISOString().slice(0,10),status:"Active"});} x.myNotes=note;}, stage!==p.status?`${p.firm} moved to ${stage}`:`Notes updated for ${p.firm}`);
+    if(ok){toast(stage==="Client"?"🎉 Client added to your revenue":"Saved");closeDrawer()}
+  };
+}
+function closeDrawer(){$("#drawerRoot").innerHTML=""}
+
+/* ---------- render & events ---------- */
+function render(){
+  if(!state)return;
+  renderNav();
+  const r=route(), v=$("#view");
+  const focusedId=document.activeElement&&document.activeElement.id;
+  if(r==="approve"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".qcard"))return; // don't clobber typing
+  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,activity:vActivity}[r]();
+  if(focusedId==="pSearch"){const el=$("#pSearch");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+  document.title=(counts().queue?`(${counts().queue}) `:"")+"MLS Command Centre";
+}
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  const op=t.closest("[data-open]"); if(op){openDrawer(op.dataset.open);return}
+  const go=t.closest("[data-go]"); if(go){location.hash=go.dataset.go;return}
+  if(t.closest("[data-close]")){closeDrawer();return}
+  const cp=t.closest("[data-copy]"); if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast("Copied")}catch(err){toast(cp.dataset.copy)}return}
+  const qf=t.closest("[data-qf]"); if(qf){qFilter=qf.dataset.qf;render();return}
+  const ci=t.closest("[data-cidx]"); if(ci){const i=+ci.dataset.cidx;await mutate(s=>{const c=s.clients[i];if(c)c.status=c.status==="Cancelled"?"Active":"Cancelled"},`Client status changed: ${state.clients[i]?.firm}`);return}
+  const act=t.closest("[data-act]");
+  if(act){
+    const card=act.closest(".qcard"), id=card.dataset.id, p=byId(id), edits={};
+    card.querySelectorAll("[data-f]").forEach(el=>edits[el.dataset.f]=el.value);
+    act.disabled=true; const now=new Date().toISOString();
+    const map={
+      approve:[s=>{const x=s.prospects.find(q=>q.id===id);Object.assign(x,edits,{status:"Approved",approvedAt:now});x.history.push({at:now,text:"Approved by you"})},`Approved message to ${p.contact} (${p.firm})`,"Approved"],
+      save:[s=>{Object.assign(s.prospects.find(q=>q.id===id),edits)},`Edited message to ${p.firm}`,"Edits saved"],
+      skip:[s=>{const x=s.prospects.find(q=>q.id===id);x.status="Not interested";x.lastNote="Skipped by you";x.history.push({at:now,text:"Skipped by you"})},`Skipped ${p.firm}`,"Skipped"],
+      unapprove:[s=>{const x=s.prospects.find(q=>q.id===id);x.status="Draft";x.history.push({at:now,text:"Approval undone"})},`Approval undone for ${p.firm}`,"Back to drafts"]};
+    const [fn,log,msg]=map[act.dataset.act];
+    document.activeElement.blur();
+    if(await mutate(fn,log)) toast(msg); else act.disabled=false;
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer(); if(e.key==="Enter"&&e.target.matches("tr[data-open]"))openDrawer(e.target.dataset.open)});
+document.addEventListener("input",e=>{if(e.target.id==="pSearch"){pSearch=e.target.value;render()}});
+document.addEventListener("submit",async e=>{
+  if(e.target.id==="clientForm"){e.preventDefault();
+    const c={firm:$("#cFirm").value.trim(),contact:$("#cContact").value.trim(),fee:+$("#cFee").value||0,start:$("#cStart").value,status:"Active"};
+    if(await mutate(s=>s.clients.push(c),`New client: ${c.firm} (${money(c.fee)}/month)`)) toast("🎉 Client added");}
+});
+window.addEventListener("hashchange",()=>{closeDrawer();render();window.scrollTo(0,0)});
+$("#refreshBtn").onclick=()=>load().then(render).catch(handleErr);
+$("#logoutBtn").onclick=()=>{setToken(null);location.reload()};
+$("#themeBtn").onclick=()=>{const cur=document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");const n=cur==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("mls_theme",n)}catch(e){}};
+try{const th=localStorage.getItem("mls_theme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
+
+/* ---------- connect / boot ---------- */
+function showConnect(){$("#app").hidden=true;$("#connect").hidden=false;$("#tokenInput").focus()}
+$("#connectForm").addEventListener("submit",async e=>{
+  e.preventDefault(); const v=$("#tokenInput").value.trim(); $("#connectErr").textContent=""; $("#connectBtn").disabled=true;
+  token=v; try{await load(true); setToken(v); start();}
+  catch(err){token=null; $("#connectErr").textContent=err.status===401?"That key wasn't accepted. Check you copied it fully.":err.status===404?"The key works but can't see mls-pipeline. Give it access to that repository.":"Couldn't reach GitHub. Check your connection.";}
+  $("#connectBtn").disabled=false;
+});
+function start(){$("#connect").hidden=true;$("#app").hidden=false;render();
+  setInterval(()=>{if(!saving&&document.visibilityState==="visible"&&!document.querySelector(".drawer"))load(true).then(render).catch(()=>setSync("err","Offline? Retrying…"))},60000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastLoad>20000&&!saving)load(true).then(render).catch(()=>{})});
+}
+(async()=>{
+  token=getToken();
+  if(!token){showConnect();return}
+  $("#app").hidden=false; setSync("busy","Loading…");
+  try{await load();start()}catch(e){handleErr(e);if(e.status!==401&&e.status!==403){$("#view").innerHTML=`<div class="card empty">Couldn't load your pipeline. <button class="btn sm" onclick="location.reload()">Try again</button></div>`}}
+})();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/app/sw.js").catch(()=>{})}
+})();
+</script>
+</body>
+</html>
