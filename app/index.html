@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MLS">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -176,6 +177,29 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
   .facts{columns:1}
 }
 @media (max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.feed div{grid-template-columns:1fr;gap:2px}.kv{grid-template-columns:1fr}.money{font-size:38px}}
+.todo-row{display:flex;gap:8px;align-items:center}
+.todo-row .todo-item{flex:1;min-width:0}
+.page-h .btn.primary{padding:11px 18px;font-size:15px}
+/* strategy */
+.doc{padding:26px 30px;max-width:860px}
+.doc h1{font:800 30px/1.05 var(--display);text-transform:uppercase;margin:0 0 6px}
+.doc h2{font:800 22px var(--display);text-transform:uppercase;letter-spacing:.3px;margin:28px 0 8px;color:var(--accent)}
+.doc h3{font-size:16px;margin:18px 0 6px}
+.doc p,.doc li{line-height:1.65}
+.doc table{margin:10px 0}
+.doc blockquote{margin:12px 0;padding:10px 14px;background:var(--sunken);border-radius:10px;color:var(--muted)}
+.funnel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.funnel div{background:var(--sunken);border-radius:10px;padding:12px;text-align:center}
+.funnel b{display:block;font:800 28px var(--display);font-variant-numeric:tabular-nums}
+.funnel span{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+@media (max-width:600px){.funnel{grid-template-columns:repeat(2,minmax(0,1fr))}.doc{padding:18px}}
+@media print{
+  .rail,.tabbar,.no-print,#toast{display:none!important}
+  .app{display:block}main{padding:0}body{background:#fff;color:#000}
+  .card{box-shadow:none;border:0}.doc{max-width:none;padding:0}
+  .funnel div{border:1px solid #ccc;background:#fff}
+  a{color:#000}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 </style>
@@ -241,8 +265,9 @@ function b64decode(b){const bin=atob(b.replace(/\n/g,""));const bytes=Uint8Array
 function b64encode(s){const bytes=new TextEncoder().encode(s);let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin)}
 
 /* ---------- GitHub data layer ---------- */
-async function gh(method,body){
-  const r=await fetch(API+(method==="GET"?`?ref=main&t=${Date.now()}`:""),{method,headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+async function gh(method,body,path){
+  const url=path?`https://api.github.com/repos/${REPO}/contents/${path}`:API;
+  const r=await fetch(url+(method==="GET"?`?ref=main&t=${Date.now()}`:""),{method,headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});
   if(!r.ok){const e=new Error(`GitHub ${r.status}`);e.status=r.status;throw e}
   return r.json();
 }
@@ -296,19 +321,19 @@ const byId=id=>state.prospects.find(p=>p.id===id);
 function mrr(){return state.clients.filter(c=>c.status!=="Cancelled").reduce((a,c)=>a+(+c.fee||0),0)}
 function counts(){
   const P=state.prospects, has=s=>P.filter(p=>s.includes(p.status)).length;
-  return {total:P.length,queue:has(["Draft"]),contacted:P.filter(p=>p.sentAt||["Sent","Replied","Call booked","Client","Not interested","Nurture"].includes(p.status)).length,
+  return {total:P.length,queue:has(["Draft"])+P.filter(p=>p.followUp&&p.followUp.status==="Draft").length,contacted:P.filter(p=>p.sentAt||["Sent","Replied","Call booked","Client","Not interested","Nurture"].includes(p.status)).length,
     replied:has(["Replied","Call booked","Client"]),calls:has(["Call booked","Client"]),clients:state.clients.filter(c=>c.status!=="Cancelled").length};
 }
 function needsYou(){
   const out=[];
   state.prospects.forEach(p=>{
-    if(p.status==="Call booked") out.push({o:0,s:"s-good",t:`Call booked: ${p.contact}, ${p.firm}`,d:p.callAt?fmt(p.callAt):(p.lastNote||"See details"),id:p.id});
-    if(p.status==="Replied") out.push({o:1,s:"s-accent",t:`Reply from ${p.contact} (${p.firm})`,d:p.lastNote||"Draft reply waiting in Zoho",id:p.id});
-    if(p.status==="Warming up"&&p.dmDue&&new Date(p.dmDue)<=new Date(Date.now()+864e5)) out.push({o:3,s:"s-info",t:`DM due: ${p.firm}`,d:"Instagram warm-up done. Ready for the DM",id:p.id});
-    if(p.status==="Sent"&&daysSince(p.sentAt)>=3&&!p.followUpSent) out.push({o:4,s:"s-warn",t:`Follow-up due: ${p.contact}, ${p.firm}`,d:`Contacted ${Math.floor(daysSince(p.sentAt))} days ago, no reply yet`,id:p.id});
+    if(p.status==="Call booked") out.push({o:0,s:"s-good",t:`Call booked: ${p.contact}, ${p.firm}`,d:p.callAt?fmt(p.callAt):(p.lastNote||"See details"),id:p.id,ack:!p.alertAck});
+    if(p.status==="Replied") out.push({o:1,s:"s-accent",t:`Reply from ${p.contact} (${p.firm})`,d:p.lastNote||"Draft reply waiting in Zoho",id:p.id,ack:!p.alertAck});
+    if(p.status==="Warming up"&&p.dmDue&&new Date(p.dmDue)<=new Date(Date.now()+864e5)) out.push({o:3,s:"s-info",t:`DM due: ${p.firm}`,d:"Instagram warm-up done. DM is drafted",id:p.id});
   });
-  const q=state.prospects.filter(p=>p.status==="Draft").length;
-  if(q) out.push({o:2,s:"s-accent",t:`${q} message${q>1?"s":""} to approve`,d:"Read, tweak if you like, tap Approve",go:"#approve"});
+  const q=queueItems().filter(i=>i.st==="Draft").length;
+  if(q) out.push({o:2,s:"s-accent",t:`${q} message${q>1?"s":""} to approve`,d:"Read, tweak if you like, then Approve all",go:"#approve"});
+  if(!(state.settings&&state.settings.loom)) out.push({o:5,s:"s-warn",t:"Record your Loom video",d:"3-minute walkthrough. Script is on the Strategy page. Follow-ups convert better with it",go:"#strategy"});
   return out.sort((a,b)=>a.o-b.o);
 }
 
@@ -320,13 +345,14 @@ const ICONS={
   prospects:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>',
   clients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
   activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>'};
-const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["clients","Clients"],["activity","Activity"]];
+ICONS.strategy='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>';
+const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["clients","Clients"],["strategy","Strategy"],["activity","Activity"]];
 function route(){const h=(location.hash||"#today").slice(1);return ROUTES.some(r=>r[0]===h)?h:"today"}
 function renderNav(){
   const r=route(), q=state?counts().queue:0;
   const item=([k,l],mobile)=>`<a href="#${k}" ${k===r?'aria-current="page"':""}>${ICONS[k]}<span>${l}</span>${k==="approve"&&q?`<span class="badge">${q}</span>`:""}</a>`;
   $("#nav").innerHTML=ROUTES.map(x=>item(x)).join("");
-  $("#tabbar").innerHTML=ROUTES.filter(x=>x[0]!=="prospects").map(x=>item(x,true)).join("");
+  $("#tabbar").innerHTML=ROUTES.filter(x=>!["prospects","activity"].includes(x[0])).map(x=>item(x,true)).join("");
 }
 
 /* ---------- views ---------- */
@@ -351,25 +377,37 @@ function vToday(){
     </div>
   </section>
   <section><div class="section-h"><h3>Needs you</h3></div>
-    <div class="todo">${todo.length?todo.map(t=>`<button class="todo-item" ${t.id?`data-open="${esc(t.id)}"`:`data-go="${esc(t.go)}"`}><span class="stripe ${t.s}"></span><span><b>${esc(t.t)}</b><span>${esc(t.d)}</span></span><span aria-hidden="true">›</span></button>`).join(""):`<div class="card empty">Nothing needs you right now. New prospects arrive every morning at 8:30.</div>`}</div>
+    <div class="todo">${todo.length?todo.map(t=>`<div class="todo-row"><button class="todo-item" ${t.id?`data-open="${esc(t.id)}"`:`data-go="${esc(t.go)}"`}><span class="stripe ${t.s}"></span><span><b>${esc(t.t)}</b><span>${esc(t.d)}</span></span><span aria-hidden="true">›</span></button>${t.ack?`<button class="btn sm" data-ack="${esc(t.id)}" title="Stops the reminder emails for this one">Seen ✓</button>`:""}</div>`).join(""):`<div class="card empty">Nothing needs you right now. New prospects arrive every morning at 8:30.</div>`}</div>
   </section>
   <section class="card"><div class="pad section-h" style="margin:0"><h3>Latest activity</h3><a href="#activity">See all</a></div>${feed(6)}</section>`;
 }
 let qFilter="all";
+/* queue items: first messages (p.status) and follow-ups (p.followUp.status) */
+function queueItems(){
+  const out=[];
+  state.prospects.forEach(p=>{
+    if(["Draft","Approved"].includes(p.status)) out.push({p,kind:"first",st:p.status,subject:p.subject,body:p.body,label:"First message"});
+    const f=p.followUp; if(f&&["Draft","Approved"].includes(f.status)) out.push({p,kind:"fu",st:f.status,subject:f.subject,body:f.body,label:f.label||"Follow-up"});
+  });
+  return out;
+}
 function vApprove(){
-  const items=state.prospects.filter(p=>["Draft","Approved"].includes(p.status)&&(qFilter==="all"||p.channel===qFilter)).sort((a,b)=>(a.status==="Approved")-(b.status==="Approved")||(a.n||0)-(b.n||0));
+  const all=queueItems();
+  const items=all.filter(i=>qFilter==="all"||i.p.channel===qFilter).sort((a,b)=>(a.st==="Approved")-(b.st==="Approved")||(a.p.n||0)-(b.p.n||0));
+  const drafts=all.filter(i=>i.st==="Draft").length, approved=all.filter(i=>i.st==="Approved").length;
   const chans=[...new Set(state.prospects.map(p=>p.channel))];
-  return `<div class="page-h"><div><h1>Approve</h1><p>Approve here, then tell Claude "send approved". Messages go out from yaqoob@ or the MLS accounts, and nothing is sent without your approval.</p></div></div>
+  return `<div class="page-h"><div><h1>Approve</h1><p>Approved messages are sent automatically within the hour from yaqoob@ or the MLS accounts. Nothing is sent without your approval.</p></div>
+    ${drafts?`<button class="btn primary" data-act="approveall">Approve all ${drafts}</button>`:""}</div>
+  ${approved?`<div class="note"><b>${approved} approved</b>, going out at the next hourly run (9am–11pm Pakistan time).</div>`:""}
   <div class="tools">${["all",...chans].map(ch=>`<button class="chip" data-qf="${esc(ch)}" aria-pressed="${qFilter===ch}">${esc(ch==="all"?"All":ch)}</button>`).join("")}</div>
-  <div class="queue">${items.length?items.map(p=>{
-    const locked=p.status==="Approved";
-    return `<article class="card qcard" data-id="${esc(p.id)}">
-      <div class="qhead"><div class="who"><h4>${esc(p.contact)}, ${esc(p.firm)}</h4><div class="sub">${esc(p.role||"")} · ${esc(p.city||"")}${p.est?" · est. "+esc(p.est):""}</div></div><span class="chan">${esc(p.channel)}</span>${pill(p.status)}</div>
-      <div class="hook"><b>Hook:</b> ${esc(p.hook||"")}</div>
-      ${p.facts.length?`<ul class="facts">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
-      ${p.channel==="Email"?`<div class="field"><label for="sub-${esc(p.id)}">Subject</label><input id="sub-${esc(p.id)}" data-f="subject" value="${esc(p.subject||"")}" ${locked?"readonly":""}></div>`:""}
-      <div class="field"><label for="body-${esc(p.id)}">${p.channel==="Email"?"Email":"Message"}${p.email?` → ${esc(p.email)}`:p.instagram?` → @${esc(p.instagram)}`:""}</label><textarea id="body-${esc(p.id)}" data-f="body" ${locked?"readonly":""}>${esc(p.body||"")}</textarea></div>
-      <div class="row">${locked?`<button class="btn" data-act="unapprove">Undo approval</button><span class="hint">Approved. Tell Claude "send approved" and it goes out.</span>`
+  <div class="queue">${items.length?items.map(({p,kind,st,subject,body,label})=>{
+    const locked=st==="Approved", key=esc(p.id)+"-"+kind;
+    return `<article class="card qcard" data-id="${esc(p.id)}" data-kind="${kind}">
+      <div class="qhead"><div class="who"><h4>${esc(p.contact)}, ${esc(p.firm)}</h4><div class="sub">${esc(label)} · ${esc(p.city||"")}${p.est?" · est. "+esc(p.est):""}</div></div><span class="chan">${esc(p.channel)}</span><span class="pill ${locked?"st-Approved":"st-Draft"}">${locked?"Approved":"To approve"}</span></div>
+      ${kind==="first"?`<div class="hook"><b>Hook:</b> ${esc(p.hook||"")}</div>${p.facts.length?`<ul class="facts">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}`:`<div class="note">${esc(p.lastNote||"No reply yet to the first message")}</div>`}
+      ${p.channel==="Email"?`<div class="field"><label for="sub-${key}">Subject</label><input id="sub-${key}" data-f="subject" value="${esc(subject||"")}" ${locked?"readonly":""}></div>`:""}
+      <div class="field"><label for="body-${key}">${p.channel==="Email"?"Email":"Message"}${p.email?` → ${esc(p.email)}`:p.instagram?` → @${esc(p.instagram)}`:p.linkedin?` → LinkedIn ${esc(p.linkedin)}`:""}</label><textarea id="body-${key}" data-f="body" ${locked?"readonly":""}>${esc(body||"")}</textarea></div>
+      <div class="row">${locked?`<button class="btn" data-act="unapprove">Undo approval</button><span class="hint">Approved. Goes out at the next hourly run.</span>`
         :`<button class="btn primary" data-act="approve">Approve</button><button class="btn" data-act="save">Save edits</button><button class="btn ghost" data-act="skip">Skip</button>`}</div>
     </article>`}).join(""):`<div class="card empty">You're all caught up. Tomorrow's 10 brokers arrive at 8:30.</div>`}</div>`;
 }
@@ -412,6 +450,37 @@ function feed(limit){
   const a=state.activity.slice().sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,limit||300);
   return `<div class="feed">${a.map(x=>`<div><time>${fmt(x.at)}</time><span>${esc(x.text)}</span></div>`).join("")||`<div class="empty" style="display:block">No activity yet</div>`}</div>`;
 }
+let strategyMd=null, strategyAt=null, strategyErr=false;
+async function loadStrategy(){
+  try{const j=await gh("GET",null,"data/strategy.md");strategyMd=b64decode(j.content);strategyAt=new Date();strategyErr=false}
+  catch(e){strategyErr=true}
+  if(route()==="strategy")render();
+}
+function mdToHtml(md){
+  if(window.marked){try{window.marked.use({renderer:{html:t=>esc(typeof t==="string"?t:t.text)}});return window.marked.parse(md)}catch(e){}}
+  return `<pre style="white-space:pre-wrap">${esc(md)}</pre>`;
+}
+function vStrategy(){
+  if(strategyMd===null&&!strategyErr){loadStrategy()}
+  const c=counts(), P=state.prospects;
+  const wk=P.filter(p=>p.sentAt&&daysSince(p.sentAt)<=7).length;
+  const pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+  const byChan={};P.forEach(p=>{if(p.sentAt||["Sent","Replied","Call booked","Client"].includes(p.status)){byChan[p.channel]=(byChan[p.channel]||0)+1}});
+  return `<div class="page-h"><div><h1>Strategy</h1><p>How we win clients, and how it's actually going</p></div>
+    <div class="row no-print"><button class="btn" id="stratRefresh">Refresh</button><button class="btn primary" id="stratPdf">Download PDF</button></div></div>
+  <section class="card pad"><div class="section-h"><h3>Live funnel</h3><span class="hint">as of ${new Date().toLocaleString()}</span></div>
+    <div class="funnel">
+      <div><b>${c.total}</b><span>Researched</span></div>
+      <div><b>${c.contacted}</b><span>Contacted</span></div>
+      <div><b>${c.replied}</b><span>Replied · ${pct(c.replied,c.contacted)}</span></div>
+      <div><b>${c.calls}</b><span>Calls · ${pct(c.calls,c.replied)}</span></div>
+      <div><b>${c.clients}</b><span>Clients · ${pct(c.clients,c.calls)}</span></div>
+    </div>
+    <p class="hint" style="margin:12px 0 0">Contacted in the last 7 days: <b>${wk}</b> · By channel: ${Object.entries(byChan).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")||"none yet"} · Monthly recurring: <b>${money(mrr())}</b> of ${money((state.goal.clients||3)*(state.goal.fee||700))}</p>
+  </section>
+  <article class="card doc">${strategyMd!==null?mdToHtml(strategyMd):strategyErr?`<p>Couldn't load the strategy document. <button class="btn sm" id="stratRefresh2">Try again</button></p>`:`<p class="hint">Loading strategy…</p>`}
+  ${strategyAt?`<p class="hint">Strategy document loaded ${timeShort(strategyAt)} · kept in your private GitHub (mls-pipeline/data/strategy.md)</p>`:""}</article>`;
+}
 function vActivity(){return `<div class="page-h"><div><h1>Activity</h1><p>Everything Claude and you have done</p></div></div><section class="card">${feed()}</section>`}
 
 /* ---------- drawer ---------- */
@@ -450,7 +519,9 @@ function render(){
   const r=route(), v=$("#view");
   const focusedId=document.activeElement&&document.activeElement.id;
   if(r==="approve"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".qcard"))return; // don't clobber typing
-  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,activity:vActivity}[r]();
+  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,strategy:vStrategy,activity:vActivity}[r]();
+  const sp=$("#stratPdf"); if(sp) sp.onclick=()=>window.print();
+  ["#stratRefresh","#stratRefresh2"].forEach(sel=>{const b=$(sel); if(b) b.onclick=()=>{strategyMd=null;strategyErr=false;render()}});
   if(focusedId==="pSearch"){const el=$("#pSearch");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
   document.title=(counts().queue?`(${counts().queue}) `:"")+"MLS Command Centre";
 }
@@ -462,16 +533,31 @@ document.addEventListener("click",async e=>{
   const cp=t.closest("[data-copy]"); if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast("Copied")}catch(err){toast(cp.dataset.copy)}return}
   const qf=t.closest("[data-qf]"); if(qf){qFilter=qf.dataset.qf;render();return}
   const ci=t.closest("[data-cidx]"); if(ci){const i=+ci.dataset.cidx;await mutate(s=>{const c=s.clients[i];if(c)c.status=c.status==="Cancelled"?"Active":"Cancelled"},`Client status changed: ${state.clients[i]?.firm}`);return}
+  const ack=t.closest("[data-ack]");
+  if(ack){const id=ack.dataset.ack,p=byId(id);ack.disabled=true;if(await mutate(s=>{const x=s.prospects.find(q=>q.id===id);x.alertAck=new Date().toISOString()},`Seen: ${p.firm} alert acknowledged`))toast("Got it. Alerts stopped for this one");return}
   const act=t.closest("[data-act]");
+  if(act&&act.dataset.act==="approveall"){
+    const n=queueItems().filter(i=>i.st==="Draft").length; if(!n)return;
+    // capture any unsaved edits on screen first
+    const edits={}; document.querySelectorAll(".qcard").forEach(c=>{const o={};c.querySelectorAll("[data-f]").forEach(el=>o[el.dataset.f]=el.value);edits[c.dataset.id+"|"+c.dataset.kind]=o});
+    act.disabled=true; const now=new Date().toISOString();
+    const ok=await mutate(s=>{s.prospects.forEach(x=>{
+      if(x.status==="Draft"){Object.assign(x,edits[x.id+"|first"]||{},{status:"Approved",approvedAt:now});x.history.push({at:now,text:"Approved by you (approve all)"})}
+      if(x.followUp&&x.followUp.status==="Draft"){Object.assign(x.followUp,edits[x.id+"|fu"]||{},{status:"Approved",approvedAt:now});x.history.push({at:now,text:"Follow-up approved by you (approve all)"})}
+    })},`APPROVAL: approve all (${n} messages)`);
+    if(ok)toast(`✓ ${n} approved. They go out within the hour`); else act.disabled=false; return;
+  }
   if(act){
-    const card=act.closest(".qcard"), id=card.dataset.id, p=byId(id), edits={};
+    const card=act.closest(".qcard"), id=card.dataset.id, kind=card.dataset.kind||"first", p=byId(id), edits={};
     card.querySelectorAll("[data-f]").forEach(el=>edits[el.dataset.f]=el.value);
     act.disabled=true; const now=new Date().toISOString();
+    const tgt=x=>kind==="fu"?x.followUp:x;
+    const what=kind==="fu"?"follow-up":"message";
     const map={
-      approve:[s=>{const x=s.prospects.find(q=>q.id===id);Object.assign(x,edits,{status:"Approved",approvedAt:now});x.history.push({at:now,text:"Approved by you"})},`Approved message to ${p.contact} (${p.firm})`,"Approved"],
-      save:[s=>{Object.assign(s.prospects.find(q=>q.id===id),edits)},`Edited message to ${p.firm}`,"Edits saved"],
-      skip:[s=>{const x=s.prospects.find(q=>q.id===id);x.status="Not interested";x.lastNote="Skipped by you";x.history.push({at:now,text:"Skipped by you"})},`Skipped ${p.firm}`,"Skipped"],
-      unapprove:[s=>{const x=s.prospects.find(q=>q.id===id);x.status="Draft";x.history.push({at:now,text:"Approval undone"})},`Approval undone for ${p.firm}`,"Back to drafts"]};
+      approve:[s=>{const x=s.prospects.find(q=>q.id===id);Object.assign(tgt(x),edits,{status:"Approved",approvedAt:now});x.history.push({at:now,text:`${kind==="fu"?"Follow-up":"Message"} approved by you`})},`APPROVAL: ${what} to ${p.contact} (${p.firm})`,"Approved. Goes out within the hour"],
+      save:[s=>{Object.assign(tgt(s.prospects.find(q=>q.id===id)),edits)},`Edited ${what} to ${p.firm}`,"Edits saved"],
+      skip:[s=>{const x=s.prospects.find(q=>q.id===id);if(kind==="fu"){x.followUp.status="Skipped"}else{x.status="Not interested";x.lastNote="Skipped by you"}x.history.push({at:now,text:`${kind==="fu"?"Follow-up":"Prospect"} skipped by you`})},`Skipped ${what} for ${p.firm}`,"Skipped"],
+      unapprove:[s=>{const x=s.prospects.find(q=>q.id===id);tgt(x).status="Draft";x.history.push({at:now,text:"Approval undone"})},`Approval undone for ${p.firm}`,"Back to drafts"]};
     const [fn,log,msg]=map[act.dataset.act];
     document.activeElement.blur();
     if(await mutate(fn,log)) toast(msg); else act.disabled=false;
