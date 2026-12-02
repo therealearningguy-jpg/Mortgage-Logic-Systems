@@ -373,6 +373,13 @@
       .roi-out strong{font-size:32px;}
       .hero-left,.services,.who,.pricing,.cta{padding-left:6%;padding-right:6%;}
       .hero-left{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:140px;}
+      /* Phone: video sits fully visible at the top, headline below it */
+      .hero{flex-direction:column;align-items:stretch;min-height:0;background:var(--bg-dark);}
+      .hero-video-wrap{position:relative;inset:auto;width:100%;aspect-ratio:720/838;flex:none;}
+      .hero-video-wrap video,.hero-video-wrap .poster{filter:brightness(.95) saturate(.95);}
+      .hero-video-wrap::before{background:linear-gradient(180deg,rgba(13,17,28,.78) 0%,rgba(13,17,28,0) 26%,rgba(13,17,28,0) 72%,var(--bg-dark) 100%);}
+      .hero-video-wrap::after{display:none;}
+      .hero .hero-left{padding-top:8px;margin-top:-28px;}
       .hero-badge{margin-left:auto;margin-right:auto;}
       .hero-sub{max-width:100%;}
       .hero-kpis{justify-content:center;width:100%;}
@@ -418,10 +425,17 @@
 
     <div class="hero-video-wrap" id="heroVideoWrap">
       <!-- Fallback: dark gradient shown until video loads -->
-      <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="hero-poster.jpg">
-        <source src="hero-video.mp4" type="video/mp4">
-      </video>
-      <img class="poster" src="hero-poster.jpg" alt="" aria-hidden="true" fetchpriority="high">
+      <video id="heroVideo" autoplay muted loop playsinline preload="auto"></video>
+      <img class="poster" id="heroPoster" alt="" aria-hidden="true" fetchpriority="high">
+      <script>
+        (function(){
+          var m = window.matchMedia && window.matchMedia('(max-width:640px)').matches;
+          var v = document.getElementById('heroVideo'), p = document.getElementById('heroPoster');
+          p.src = m ? 'hero-v2-poster-mobile.jpg' : 'hero-v2-poster.jpg';
+          v.poster = p.src;
+          v.src = m ? 'hero-v2-mobile.mp4' : 'hero-v2.mp4';
+        })();
+      </script>
     </div>
 
     <div class="hero-left">
