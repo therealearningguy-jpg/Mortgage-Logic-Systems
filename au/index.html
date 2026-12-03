@@ -485,8 +485,8 @@
 
   <!-- FOUNDING PARTNER STRIP -->
   <div class="founding">
-    <strong>Founding Partner Offer: <span>$0 setup</span> for the first 3 brokers</strong>
-    <p>In exchange for an honest case study once your results are in.</p>
+    <strong>Founding Partner Offer: <span>A$1,190/month locked for 12 months</span> + $0 setup</strong>
+    <p>Normally A$1,400/month + A$800 setup (in NZ: NZ$1,290 locked, normally NZ$1,550). First 3 brokers per country, in exchange for an honest case study once your results are in.</p>
     <span class="spots" aria-label="3 of 3 spots remaining"><i></i><i></i><i></i>&nbsp;3 spots left</span>
   </div>
 
@@ -605,7 +605,7 @@
           <div><span>Extra cases / month</span><strong id="o-cases">3</strong></div>
           <div><span>Extra income / month</span><strong id="o-rev">$9,000</strong></div>
         </div>
-        <p class="roi-note" id="o-note">That's about 6.4× the A$1,400 monthly retainer.</p>
+        <p class="roi-note" id="o-note">That's about 7.6× the A$1,190 monthly retainer.</p>
       </div>
     </div>
   </section>
@@ -619,7 +619,7 @@
     </div>
     <div class="metrics">
       <div class="metric reveal"><span class="metric-n">$0 <s style="font-size:28px;color:var(--muted);letter-spacing:0;font-weight:700;">A$800</s></span><div class="metric-title">One-Time Setup</div><p class="metric-l"><strong style="color:var(--amber)">Waived for the first 3 Founding Partners.</strong> Full system live within <strong style="color:var(--ink)">14 days.</strong> Landing page, CRM, ads, automation — everything.</p></div>
-      <div class="metric reveal d1"><span class="metric-n">A$1,400</span><div class="metric-title">Monthly Retainer · NZ$1,550 in NZ</div><p class="metric-l"><strong style="color:var(--ink)">Weekly optimisation,</strong> funnel improvements, CRM, and monthly reporting.</p></div>
+      <div class="metric reveal d1"><span class="metric-n">A$1,190 <s style="font-size:28px;color:var(--muted);letter-spacing:0;font-weight:700;">A$1,400</s></span><div class="metric-title">Monthly Retainer · NZ$1,290 in NZ</div><p class="metric-l"><strong style="color:var(--amber)">Founding Partner price, locked for 12 months.</strong> Weekly optimisation, funnel improvements, CRM and monthly reporting. Rolling monthly, no long contract.</p></div>
       <div class="metric reveal d2"><span class="metric-n">+A$50</span><div class="metric-title">Performance Bonus</div><p class="metric-l">Per appointment <strong style="color:var(--ink)">above 10/month.</strong> You only pay more when I deliver more.</p></div>
     </div>
     <div class="guarantee reveal">
@@ -660,7 +660,7 @@
   <section class="faq">
     <div class="faq-inner">
       <h2 class="reveal">Questions <span>brokers ask</span></h2>
-      <details class="reveal"><summary>Is ad spend included in the A$1,400?</summary><p>No. Ad spend is paid directly to Meta from your own ad account, so you own the account, the data and the audiences. We agree a starting budget on the call based on your area and target borrower.</p></details>
+      <details class="reveal"><summary>Is ad spend included in the monthly fee?</summary><p>No. Ad spend is paid directly to Meta from your own ad account, so you own the account, the data and the audiences. We agree a starting budget on the call based on your area and target borrower.</p></details>
       <details class="reveal"><summary>What counts as a "qualified" appointment?</summary><p>A borrower who has booked a call on your calendar and confirmed they are looking to buy or refinance within 1–6 months, have a stable income, a realistic deposit or equity, credit that can qualify, and aren't already locked in with another broker or lender.</p></details>
       <details class="reveal"><summary>Do I need my own CRM?</summary><p>No. If you already use one, I plug into it. If not, I set one up for you as part of the build, with pipeline stages, tags and automations ready to go.</p></details>
       <details class="reveal"><summary>What about ASIC and credit advertising rules?</summary><p>Ads and landing pages are written to ASIC's guidance on advertising credit (RG 234) in Australia and the Fair Trading Act and CCCFA in New Zealand: clear, accurate and not misleading, with no rate claims unless they include the comparison rate. You sign off on all copy before anything goes live, and if you're with an aggregator we run it past their compliance team too.</p></details>
@@ -770,7 +770,7 @@
         document.getElementById('v-fee').textContent = gbp(f.value);
         document.getElementById('o-cases').textContent = (Math.round(cases * 10) / 10).toString();
         document.getElementById('o-rev').textContent = gbp(rev);
-        document.getElementById('o-note').textContent = "That's about " + (rev / 1400).toFixed(1) + "× the A$1,400 monthly retainer.";
+        document.getElementById('o-note').textContent = "That's about " + (rev / 1190).toFixed(1) + "× the A$1,190 monthly retainer.";
       }
       [a, c, f].forEach(function (el) { el.addEventListener('input', calc); });
       calc();

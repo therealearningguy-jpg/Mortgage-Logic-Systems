@@ -219,7 +219,7 @@ body.rec:hover .hud{opacity:.15}
       <h2 class="f d1">Built in 7 days.<br><em>Guaranteed</em> results.</h2>
       <div class="offer">
         <div class="f d2"><b><s style="font-size:.55em">£400</s> £0</b><span>Setup fee waived for Founding Partners</span></div>
-        <div class="f d3"><b>£700/mo</b><span>Ads, funnel, automation and reporting. Rolling monthly, no long contract</span></div>
+        <div class="f d3"><b>£595/mo</b><span><s>£700</s> Founding Partner price, <b style="display:inline;font:inherit;color:var(--ink)">locked for 12 months</b>. Ads, funnel, automation and reporting. No long contract</span></div>
         <div class="f d4"><b>15 / month</b><span>Qualified appointments by day 60, <b style="display:inline;font:inherit;color:var(--ink)">or I keep working free</b></span></div>
       </div>
     </div>
@@ -264,7 +264,7 @@ body.rec:hover .hud{opacity:.15}
   if(market==="au"||market==="nz"){
     const nz=market==="nz";
     const swap=[["remortgagers","refinancers"],["remortgaging","refinancing"],["Remortgages","Refinancing"],["Remortgaging","Refinancing"],["remortgage","refinance"],["First-time buyers","First home buyers"],["Buy-to-let","Investors"],
-      ["£400",nz?"NZ$850":"A$800"],["£700/mo",nz?"NZ$1,550/mo":"A$1,400/mo"],["£0","$0"],["· Remo","· Refi"],["· FTB","· FHB"],["· BTL","· Inv"],["20-mile radius","30 km radius"]];
+      ["£400",nz?"NZ$850":"A$800"],["£595/mo",nz?"NZ$1,290/mo":"A$1,190/mo"],["£700",nz?"NZ$1,550":"A$1,400"],["£0","$0"],["· Remo","· Refi"],["· FTB","· FHB"],["· BTL","· Inv"],["20-mile radius","30 km radius"]];
     const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
     nodes.forEach(n=>{let t=n.nodeValue;swap.forEach(([a,b])=>{t=t.split(a).join(b)});if(t!==n.nodeValue)n.nodeValue=t});
     document.querySelectorAll(".url").forEach(e=>e.textContent="mortgagelogicsystems.com/au · yaqoob@mortgagelogicsystems.com");
