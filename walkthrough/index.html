@@ -259,6 +259,16 @@ body.rec:hover .hud{opacity:.15}
   let h=`<div></div>`+days.map(d=>`<div class="h">${d}</div>`).join("");
   times.forEach((t,ti)=>{h+=`<div class="t">${t}</div>`;days.forEach((d,di)=>{const k=di+"-"+ti;h+=booked[k]?`<div class="c b" style="transition-delay:${0.5+Object.keys(booked).indexOf(k)*0.35}s">${booked[k]}</div>`:`<div class="c"></div>`})});
   document.getElementById("cal").innerHTML=h;
+  // Australia / New Zealand wording and pricing: ?market=au or ?market=nz
+  const market=(qs.get("market")||"").toLowerCase();
+  if(market==="au"||market==="nz"){
+    const nz=market==="nz";
+    const swap=[["remortgagers","refinancers"],["remortgaging","refinancing"],["Remortgages","Refinancing"],["Remortgaging","Refinancing"],["remortgage","refinance"],["First-time buyers","First home buyers"],["Buy-to-let","Investors"],
+      ["£400",nz?"NZ$850":"A$800"],["£700/mo",nz?"NZ$1,550/mo":"A$1,400/mo"],["£0","$0"],["· Remo","· Refi"],["· FTB","· FHB"],["· BTL","· Inv"],["20-mile radius","30 km radius"]];
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n=>{let t=n.nodeValue;swap.forEach(([a,b])=>{t=t.split(a).join(b)});if(t!==n.nodeValue)n.nodeValue=t});
+    document.querySelectorAll(".url").forEach(e=>e.textContent="mortgagelogicsystems.com/au · yaqoob@mortgagelogicsystems.com");
+  }
   // scenes
   const S=[...document.querySelectorAll(".scene")]; let i=0, auto=null;
   function count(el){const n=+el.dataset.count,t0=performance.now();const tick=t=>{const p=Math.min(1,(t-t0)/1600);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}

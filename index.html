@@ -271,6 +271,11 @@
 
     /* ══ NAV CTA ══ */
     .nav{justify-content:space-between;}
+    .mkt-switch{display:flex;gap:6px;margin-left:auto;margin-right:14px;}
+    .mkt{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.22);padding:8px 11px;border-radius:4px;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s;}
+    .mkt:hover{color:#fff;background:rgba(255,255,255,.08);}
+    .mkt.on{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);}
+    @media (max-width:640px){.nav{flex-direction:column;gap:8px;padding-top:14px !important;}.mkt-switch{order:-1;margin:0;gap:4px;}.mkt{font-size:11px;padding:4px 8px;}}
     .nav-cta{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,.35);padding:10px 18px;border-radius:4px;background:rgba(255,255,255,.06);cursor:pointer;transition:background .2s,border-color .2s;}
     .nav-cta:hover{background:rgba(201,144,64,.25);border-color:var(--amber-lt);}
 
@@ -426,6 +431,7 @@
         <rect x="30" y="124" width="530" height="1.5" fill="#ea580c" opacity="0.3"/>
         <text x="31" y="143" font-family="Arial,sans-serif" font-size="10" letter-spacing="2.5" fill="rgba(255,255,255,0.5)">GROW YOUR BROKERAGE WITH PRECISION</text>
       </svg>
+      <div class="mkt-switch" aria-label="Choose your market"><a class="mkt on" href="/" aria-current="page">UK</a><a class="mkt" href="/au/">AU · NZ</a></div>
       <button class="nav-cta" onclick="openCalendly(this)"><span class="btn-txt">Book a Call</span></button>
     </nav>
 
