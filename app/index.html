@@ -242,7 +242,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
-      <span style="opacity:.6">App version 3 Dec · v3</span>
+      <span style="opacity:.6">App version 3 Dec · v4</span>
     </div>
   </aside>
   <main><div class="inner" id="view"></div></main>
@@ -511,6 +511,8 @@ function openDrawer(id){
     <dl class="kv"><dt>Contact</dt><dd>${esc(p.contact)} (${esc(p.role||"")})</dd><dt>Location</dt><dd>${esc(p.city||"")}</dd><dt>Established</dt><dd>${esc(p.est||"")}</dd><dt>Reach</dt><dd>${links||"—"}</dd>${p.notes?`<dt>Research notes</dt><dd>${esc(p.notes)}</dd>`:""}</dl>
     <div class="hook"><b>Hook:</b> ${esc(p.hook||"")}</div>
     ${p.facts.length?`<ul class="facts" style="columns:1">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+    ${p.intel?`<section><div class="section-h"><h3 style="font-size:16px">Marketing snapshot</h3></div><dl class="kv">${Object.entries(p.intel).map(([k,v])=>`<dt>${esc({ads:"Meta ads",instagram:"Instagram",facebook:"Facebook",linkedin:"LinkedIn",website:"Website",reviews:"Reviews",google:"Google",leads:"Leads (est.)"}[k]||k)}</dt><dd>${typeof v==="object"&&v?Object.entries(v).map(([a,b])=>`<span class="hint">${esc(a)}:</span> ${esc(b===true?"yes":b===false?"no":b)}`).join(" · "):esc(v)}</dd>`).join("")}</dl></section>`:""}
+    ${p.warm?`<div class="hook"><b>Warm lead:</b> knows you personally. Consider sending from WhatsApp or your personal LinkedIn.</div>`:""}
     ${p.prep?`<div class="note"><b>Call prep</b><br>${esc(p.prep).replace(/\n/g,"<br>")}</div>`:""}
     <div class="field"><label for="dStage">Stage</label><select id="dStage">${[...STAGES,...OTHER].map(s=>`<option ${s===p.status?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
     <div class="field"><label for="dNote">Your notes</label><textarea id="dNote" style="min-height:110px" placeholder="Call notes, objections, next step…">${esc(p.myNotes||"")}</textarea></div>
