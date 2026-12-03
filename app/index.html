@@ -125,7 +125,7 @@ main{min-width:0;padding-block:24px 96px;padding-left:max(24px,env(safe-area-ins
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 /* board */
 .board-wrap{overflow-x:auto;padding-bottom:6px}
-.board{display:grid;grid-template-columns:repeat(7,minmax(200px,1fr));gap:10px;min-width:1400px}
+.board{display:grid;grid-template-columns:repeat(8,minmax(210px,1fr));gap:10px;min-width:1760px}
 .col{background:var(--sunken);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start}
 .col h5{margin:0;display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
 .col{min-width:0;overflow:hidden}
@@ -242,6 +242,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
+      <span style="opacity:.6">App version 3 Dec · v3</span>
     </div>
   </aside>
   <main><div class="inner" id="view"></div></main>
@@ -609,7 +610,11 @@ function start(){$("#connect").hidden=true;$("#app").hidden=false;render();
   $("#app").hidden=false; setSync("busy","Loading…");
   try{await load();start()}catch(e){handleErr(e);if(e.status!==401&&e.status!==403){$("#view").innerHTML=`<div class="card empty">Couldn't load your pipeline. <button class="btn sm" onclick="location.reload()">Try again</button></div>`}}
 })();
-if("serviceWorker" in navigator){navigator.serviceWorker.register("/app/sw.js").catch(()=>{})}
+if("serviceWorker" in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("/app/sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+  let reloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadController&&!reloaded){reloaded=true;location.reload()} });
+}
 })();
 </script>
 </body>
