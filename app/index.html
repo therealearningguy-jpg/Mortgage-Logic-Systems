@@ -582,7 +582,7 @@ function openDrawer(id){
   $("#drawerRoot").innerHTML=`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(p.firm)}">
     <div class="row" style="justify-content:space-between"><span class="hint">#${esc(p.n)} · ${esc(p.batch||"")}</span><button class="btn sm" data-close>Close</button></div>
     <div><h2>${esc(p.firm)}</h2><div class="row" style="margin-top:6px">${pill(p.status)}<span class="chan">${esc(p.channel)}</span></div></div>
-    <dl class="kv"><dt>Contact</dt><dd>${esc(p.contact)} (${esc(p.role||"")})</dd><dt>Location</dt><dd>${esc(p.city||"")}</dd><dt>Established</dt><dd>${esc(p.est||"")}</dd><dt>Reach</dt><dd>${links||"—"}</dd>${p.notes?`<dt>Research notes</dt><dd>${esc(p.notes)}</dd>`:""}</dl>
+    <dl class="kv"><dt>Contact</dt><dd>${esc(p.contact)} (${esc(p.role||"")})</dd><dt>Location</dt><dd>${esc(p.city||"")}</dd><dt>Established</dt><dd>${esc(p.est||"")}</dd>${p.score!=null?`<dt>Fit score</dt><dd><b>${esc(p.score)}/100</b> ${tierTag(p)} <span class="hint">${esc(p.scoreWhy||"")}</span></dd>`:""}${p.phone?`<dt>Phone</dt><dd><a href="tel:${esc(String(p.phone).replace(/[^+0-9]/g,""))}">${esc(p.phone)}</a></dd>`:""}<dt>Reach</dt><dd>${links||"—"}</dd>${p.notes?`<dt>Research notes</dt><dd>${esc(p.notes)}</dd>`:""}</dl>
     ${(j=>`<section><div class="section-h"><h3 style="font-size:16px">Playbook step: ${esc(j.label)}</h3><a class="hint" href="#playbook">Playbook →</a></div>
       <div class="pb">${PB.map(([k,l],i)=>`<div class="${i===j.cur?"now":j.done[k]?"done":""}">${j.done[k]?"✓ ":""}${esc(l)}</div>`).join("")}</div>
       ${j.acts.length?`<ul class="facts" style="columns:1;margin-top:8px">${j.acts.map(a=>`<li><b>${esc(a.t)}</b>${a.when?` · <span class="${a.cls}">${esc(a.when)}</span>`:""} <span class="hint">(${esc(a.who)})</span></li>`).join("")}</ul>`:""}</section>`)(journey(p))}
@@ -594,7 +594,7 @@ function openDrawer(id){
     <div class="field"><label for="dStage">Stage</label><select id="dStage">${[...STAGES,...OTHER].map(s=>`<option ${s===p.status?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
     <div class="field"><label for="dNote">Your notes</label><textarea id="dNote" style="min-height:110px" placeholder="Call notes, objections, next step…">${esc(p.myNotes||"")}</textarea></div>
     <div class="row"><button class="btn primary" id="dSave">Save</button><span class="hint">Saved to your private GitHub</span></div>
-    ${p.body?`<details><summary class="hint" style="cursor:pointer">Message ${p.status==="Draft"?"(to approve)":"sent"}</summary><div class="note" style="white-space:pre-wrap;margin-top:8px">${p.subject?`<b>${esc(p.subject)}</b>\n\n`:""}${esc(p.body)}</div></details>`:""}
+    ${p.dm2?`<details><summary class="hint" style="cursor:pointer">DM 2 (only after they reply)</summary><div class="note" style="white-space:pre-wrap;margin-top:8px">${esc(p.dm2)}</div></details>`:""}${p.body?`<details><summary class="hint" style="cursor:pointer">Message ${p.status==="Draft"?"(to approve)":"sent"}</summary><div class="note" style="white-space:pre-wrap;margin-top:8px">${p.subject?`<b>${esc(p.subject)}</b>\n\n`:""}${esc(p.body)}</div></details>`:""}
     <section><div class="section-h"><h3 style="font-size:16px">History</h3></div><div class="timeline">${(p.history||[]).slice().reverse().map(h=>`<div><time>${fmt(h.at)}</time>${esc(h.text)}</div>`).join("")||`<div class="hint">No history yet</div>`}</div></section>
   </aside>`;
   const dr=$(".drawer"); dr.focus?.();
