@@ -206,6 +206,15 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
+.pb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:4px 0}
+.pb div{font-size:10.5px;line-height:1.25;color:var(--muted);border-top:4px solid var(--line);padding-top:5px}
+.pb div.done{border-color:var(--good);color:var(--ink)}
+.pb div.now{border-color:var(--accent);color:var(--accent);font-weight:700}
+.pbbar{display:flex;gap:2px;min-width:88px}.pbbar i{flex:1;height:6px;border-radius:2px;background:var(--line)}.pbbar i.done{background:var(--good)}.pbbar i.now{background:var(--accent)}
+.next{font-size:12.5px}.next b{color:var(--ink)}.due-late{color:var(--bad);font-weight:600}.due-today{color:var(--accent);font-weight:600}
+.tier{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--sunken);color:var(--muted)}
+.tier-Platinum{background:var(--navy);color:var(--navy-ink)}.tier-Gold{background:var(--warn-soft);color:var(--warn)}
+@media (max-width:600px){.pb{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -242,7 +251,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
-      <span style="opacity:.6">App version 3 Dec · v4</span>
+      <span style="opacity:.6">App version 7 Dec · v5</span>
     </div>
   </aside>
   <main><div class="inner" id="view"></div></main>
@@ -351,13 +360,14 @@ const ICONS={
   clients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
   activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>'};
 ICONS.strategy='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>';
-const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["clients","Clients"],["strategy","Strategy"],["activity","Activity"]];
+ICONS.playbook='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20M8 7h8M8 11h6"/></svg>';
+const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["playbook","Playbook"],["clients","Clients"],["strategy","Strategy"],["activity","Activity"]];
 function route(){const h=(location.hash||"#today").slice(1);return ROUTES.some(r=>r[0]===h)?h:"today"}
 function renderNav(){
   const r=route(), q=state?counts().queue:0;
   const item=([k,l],mobile)=>`<a href="#${k}" ${k===r?'aria-current="page"':""}>${ICONS[k]}<span>${l}</span>${k==="approve"&&q?`<span class="badge">${q}</span>`:""}</a>`;
   $("#nav").innerHTML=ROUTES.map(x=>item(x)).join("");
-  $("#tabbar").innerHTML=ROUTES.filter(x=>!["prospects","activity"].includes(x[0])).map(x=>item(x,true)).join("");
+  $("#tabbar").innerHTML=ROUTES.filter(x=>!["prospects","activity",state&&state.clients.length?"":"clients"].includes(x[0])).map(x=>item(x,true)).join("");
 }
 
 /* ---------- views ---------- */
@@ -418,6 +428,70 @@ function vApprove(){
     </article>`}).join(""):`<div class="card empty">You're all caught up. Tomorrow's 10 brokers arrive at 8:30.</div>`}</div>`;
 }
 let pSearch="";
+/* ---------- playbook journey (playbook/client-acquisition-playbook.md) ---------- */
+const PB=[["research","Researched"],["warm","Warm touch"],["first","First message"],["follow","Follow-up"],["reply","Reply"],["loom","Walkthrough sent"],["call","Call booked"],["client","Client"]];
+const addDays=(iso,n)=>{const d=new Date(iso);d.setDate(d.getDate()+n);return d};
+const dShort=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+function lastHist(p,re){const h=(p.history||[]).filter(x=>re.test(x.text));return h.length?h[h.length-1].at:null}
+function journey(p){
+  const st=p.status, H=p.history||[];
+  const fuSent=(p.followUp&&p.followUp.status==="Sent"&&!/linkedin/i.test(p.followUp.label||""))||(p.sequence||[]).some(x=>x.status==="Sent")||H.some(h=>/^follow-up \d+ sent/i.test(h.text));
+  const replied=["Replied","Call booked","Client","Not interested"].includes(st)||!!p.repliedAt||H.some(h=>/ replied|reply \(/i.test(h.text));
+  const done={research:true,
+    warm:!!p.linkedinInvite||H.some(h=>/liked their|liked \d+ posts|instagram warm-up|followed (them|on instagram)|connection request sent/i.test(h.text)),
+    first:/linkedin/i.test(p.channel)?(!!p.linkedinPitchAt||H.some(h=>/^linkedin pitch message sent/i.test(h.text))):/instagram/i.test(p.channel)?H.some(h=>/^instagram dm sent/i.test(h.text)):(!!p.sentAt||H.some(h=>/^(email \d+ sent|email sent)/i.test(h.text))),
+    follow:fuSent, reply:replied,
+    loom:!!p.loomSentAt||H.some(h=>/walkthrough sent|loom sent/i.test(h.text)),
+    call:["Call booked","Client"].includes(st), client:st==="Client"};
+  let cur=0; PB.forEach(([k],i)=>{if(done[k])cur=i});
+  const acts=[]; const now=new Date();
+  const add=(t,who,due)=>acts.push({t,who,due});
+  if(st==="Not interested") add("Closed: they said no or were skipped. No more contact.","—");
+  else if(st==="Client") add("Onboard: kickoff call, then build the funnel within 7 days","You + Claude");
+  else if(st==="Call booked") add("Confirm on the day (\"if I don't hear back in 2 hours…\"); prep the 6 discovery questions (Playbook §6)","You");
+  else if(done.reply) add(done.loom?"Get the call booked: send the calendar link, suggest a time":"Reply the same day, then offer the 2-minute walkthrough (micro-yes), then the calendar link","Claude drafts · you approve");
+  else if(st==="Draft") add("Approve the first message","You");
+  else if(st==="Warming up") add("Instagram DM 1: compliment + one question, no pitch (Playbook §4)","Claude",p.dmDue?new Date(p.dmDue+"T09:00:00"):null);
+  else if(st==="Approved"&&!done.first) add("Goes out on the next hourly run (max 5 emails an hour)","Claude");
+  else if(done.first&&!done.follow&&/email/i.test(p.channel)){
+    const fu=p.followUp; const base=p.sentAt||lastHist(p,/sent/i);
+    if(fu&&fu.status==="Draft"&&!/linkedin/i.test(fu.label||"")) add("Approve follow-up 1","You");
+    else if(fu&&fu.status==="Approved"&&!/linkedin/i.test(fu.label||"")) add("Follow-up 1 approved: goes out on the next hourly run","Claude");
+    else if(base) add("Follow-up 1 (value + demo link)","Claude drafts",addDays(base,4));
+  } else if(done.first&&!done.follow){ add(/instagram/i.test(p.channel)?"DM 2 once they reply: offer the 2-minute walkthrough":"One short nudge if no reply","Claude drafts");
+  } else if(done.follow&&!done.reply){
+    const seq=(p.sequence||[]).find(x=>x.status==="Planned"||x.status==="Draft");
+    if(seq) add(seq.label,"Claude drafts",seq.due?new Date(seq.due+"T09:00:00"):null);
+    else {const b=lastHist(p,/^follow-up \d+ sent/i)||p.sentAt; if(b) add("Last short note ('close the loop'), then stop email","Claude drafts",addDays(b,4));}
+  }
+  if(!["Not interested","Client"].includes(st)&&!done.reply){
+    if(!p.linkedinInvite&&p.linkedin) add("Send LinkedIn invite (no note)","Claude");
+    else if(p.linkedinInvite&&!p.linkedinThanksAt) add("LinkedIn: waiting for them to accept","—");
+    else if(p.linkedinThanksAt&&!p.linkedinPitchAt) add("LinkedIn: send the message","Claude",addDays(p.linkedinThanksAt,2));
+    else if(p.linkedinPitchAt) add("LinkedIn: one short nudge if no reply","Claude",addDays(p.linkedinPitchAt,4));
+    if(p.phone&&mkt(p)==="UK") add("Cold call (Playbook §5): honest local opener","You");
+  }
+  acts.forEach(a=>{if(a.due){const d=Math.floor((new Date(a.due.toDateString())-new Date(now.toDateString()))/864e5);a.cls=d<0?"due-late":d===0?"due-today":"";a.when=d<0?`overdue since ${dShort(a.due)}`:d===0?"due today":`due ${dShort(a.due)}`}});
+  return {done,cur,label:PB[cur][1],acts};
+}
+function pbBar(j){return `<div class="pbbar" title="${esc(j.label)}">${PB.map(([k],i)=>`<i class="${i===j.cur?"now":j.done[k]?"done":""}"></i>`).join("")}</div>`}
+function nextLine(j){const a=j.acts[0];if(!a)return `<span class="hint">—</span>`;return `<span class="next">${esc(a.t)}${a.when?` · <span class="${a.cls}">${esc(a.when)}</span>`:""}</span>`}
+function tierTag(p){return p.tier?`<span class="tier tier-${esc(p.tier)}">${esc(p.tier)}</span>`:""}
+let pbFilter="all";
+function pbChips(){const c={};state.prospects.filter(match).forEach(p=>{const l=journey(p).label;c[l]=(c[l]||0)+1});return `<div class="tools" role="group" aria-label="Filter by playbook step"><button class="chip" data-pbf="all" aria-pressed="${pbFilter==="all"}">All steps</button>${PB.map(([,l])=>c[l]?`<button class="chip" data-pbf="${esc(l)}" aria-pressed="${pbFilter===l}">${esc(l)} · ${c[l]}</button>`:"").join("")}</div>`}
+let playbookMd=null, playbookErr=false;
+async function loadPlaybook(){try{const j=await gh("GET",null,"data/playbook.md");playbookMd=b64decode(j.content);playbookErr=false}catch(e){playbookErr=true} if(route()==="playbook")render()}
+function vPlaybook(){
+  if(playbookMd===null&&!playbookErr)loadPlaybook();
+  const P=state.prospects; const c={};P.forEach(p=>{const l=journey(p).label;c[l]=(c[l]||0)+1});
+  const due=P.map(p=>({p,a:journey(p).acts.find(a=>a.due)})).filter(x=>x.a&&x.a.cls).sort((x,y)=>x.a.due-y.a.due);
+  return `<div class="page-h"><div><h1>Playbook</h1><p>How we find and win brokers, step by step. Every prospect is tracked against these steps</p></div></div>
+  <section class="card pad"><div class="section-h"><h3>Where every prospect is</h3><a class="hint" href="#prospects">See the list →</a></div>
+    <div class="funnel" style="grid-template-columns:repeat(8,minmax(0,1fr))">${PB.map(([,l])=>`<div><b>${c[l]||0}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    ${due.length?`<div class="section-h" style="margin-top:16px"><h3 style="font-size:16px">Due today or overdue</h3></div><div class="feed">${due.map(x=>`<div><time class="${x.a.cls}">${esc(x.a.when)}</time><span><button class="copy" data-open="${esc(x.p.id)}">${esc(x.p.firm)}</button> · ${esc(x.a.t)}</span></div>`).join("")}</div>`:""}
+  </section>
+  <article class="card doc">${playbookMd!==null?mdToHtml(playbookMd):playbookErr?`<p>Couldn't load the playbook. <button class="btn sm" id="pbRetry">Try again</button></p>`:`<p class="hint">Loading playbook…</p>`}</article>`;
+}
 function vPipeline(){
   const list=state.prospects.filter(match);
   const cols=[...STAGES,"Closed"];
@@ -426,21 +500,21 @@ function vPipeline(){
   <div class="tools"><input class="search" id="pSearch" placeholder="Search firm, name or city" value="${esc(pSearch)}" aria-label="Search"></div>
   <div class="board-wrap"><div class="board">${cols.map(st=>{
     const items=list.filter(p=>st==="Closed"?OTHER.includes(p.status):p.status===st);
-    return `<div class="col"><h5>${esc(st==="Draft"?"To approve":st)}<span>${items.length}</span></h5>${items.map(p=>`<button class="mini" data-open="${esc(p.id)}"><b>${mTag(p)} ${esc(p.firm)}</b><span>${esc(p.contact)} · ${esc(p.channel)}</span>${p.lastNote?`<span>${esc(p.lastNote)}</span>`:""}</button>`).join("")||`<span class="hint">None</span>`}</div>`}).join("")}</div></div>`;
+    return `<div class="col"><h5>${esc(st==="Draft"?"To approve":st)}<span>${items.length}</span></h5>${items.map(p=>`<button class="mini" data-open="${esc(p.id)}"><b>${mTag(p)} ${esc(p.firm)}</b><span>${esc(p.contact)} · ${esc(p.channel)} ${tierTag(p)}</span>${(j=>`${pbBar(j)}<span>${esc(j.label)}: ${esc(j.acts[0]?j.acts[0].t:"")}${j.acts[0]&&j.acts[0].when?" · "+esc(j.acts[0].when):""}</span>`)(journey(p))}</button>`).join("")||`<span class="hint">None</span>`}</div>`}).join("")}</div></div>`;
 }
 let mFilter="all";
 const mkt=p=>p.market||"UK";
 const mOk=p=>mFilter==="all"||mkt(p)===mFilter;
 function marketChips(){const ms=["all",...new Set(state.prospects.map(mkt))];if(ms.length<3)return "";return `<div class="tools" role="group" aria-label="Filter by country">${ms.map(m=>`<button class="chip" data-mf="${esc(m)}" aria-pressed="${mFilter===m}">${m==="all"?"All countries":esc(m)+" · "+state.prospects.filter(p=>mkt(p)===m).length}</button>`).join("")}</div>`}
 function mTag(p){return `<span class="mtag m-${esc(mkt(p))}">${esc(mkt(p))}</span>`}
-function match(p){const s=pSearch.trim().toLowerCase();return mOk(p)&&(!s||[p.firm,p.contact,p.city,p.email,mkt(p)].join(" ").toLowerCase().includes(s))}
+function match(p){const s=pSearch.trim().toLowerCase();return mOk(p)&&(pbFilter==="all"||route()!=="prospects"||journey(p).label===pbFilter)&&(!s||[p.firm,p.contact,p.city,p.email,mkt(p)].join(" ").toLowerCase().includes(s))}
 function vProspects(){
   const list=state.prospects.filter(match).sort((a,b)=>(b.n||0)-(a.n||0));
-  return `<div class="page-h"><div><h1>Prospects</h1><p>Every broker researched so far</p></div></div>
-  ${marketChips()}
+  return `<div class="page-h"><div><h1>Prospects</h1><p>Every broker researched so far, with their playbook step and what happens next</p></div></div>
+  ${marketChips()}${pbChips()}
   <div class="tools"><input class="search" id="pSearch" placeholder="Search firm, name or city" value="${esc(pSearch)}" aria-label="Search"></div>
-  <div class="card tbl-wrap"><table><thead><tr><th>#</th><th>Country</th><th>Firm</th><th>Contact</th><th>City</th><th>Channel</th><th>Stage</th><th>Last update</th></tr></thead><tbody>
-  ${list.map(p=>`<tr class="click" data-open="${esc(p.id)}" tabindex="0"><td class="num">${esc(p.n)}</td><td>${mTag(p)}</td><td><b>${esc(p.firm)}</b></td><td>${esc(p.contact)}</td><td>${esc(p.city)}</td><td>${esc(p.channel)}</td><td>${pill(p.status)}</td><td class="hint">${esc(p.lastNote||"")}</td></tr>`).join("")||`<tr><td colspan="8" class="empty">No matches</td></tr>`}
+  <div class="card tbl-wrap"><table><thead><tr><th>#</th><th>Country</th><th>Firm</th><th>Contact</th><th>City</th><th>Stage</th><th>Playbook step</th><th>Next step</th></tr></thead><tbody>
+  ${list.map(p=>`<tr class="click" data-open="${esc(p.id)}" tabindex="0"><td class="num">${esc(p.n)}</td><td>${mTag(p)}</td><td><b>${esc(p.firm)}</b></td><td>${esc(p.contact)}</td><td>${esc(p.city)}</td><td>${pill(p.status)} ${tierTag(p)}</td>${(j=>`<td>${pbBar(j)}<span class="hint">${esc(j.label)}</span></td><td>${nextLine(j)}</td>`)(journey(p))}</tr>`).join("")||`<tr><td colspan="8" class="empty">No matches</td></tr>`}
   </tbody></table></div>`;
 }
 function vClients(){
@@ -509,6 +583,9 @@ function openDrawer(id){
     <div class="row" style="justify-content:space-between"><span class="hint">#${esc(p.n)} · ${esc(p.batch||"")}</span><button class="btn sm" data-close>Close</button></div>
     <div><h2>${esc(p.firm)}</h2><div class="row" style="margin-top:6px">${pill(p.status)}<span class="chan">${esc(p.channel)}</span></div></div>
     <dl class="kv"><dt>Contact</dt><dd>${esc(p.contact)} (${esc(p.role||"")})</dd><dt>Location</dt><dd>${esc(p.city||"")}</dd><dt>Established</dt><dd>${esc(p.est||"")}</dd><dt>Reach</dt><dd>${links||"—"}</dd>${p.notes?`<dt>Research notes</dt><dd>${esc(p.notes)}</dd>`:""}</dl>
+    ${(j=>`<section><div class="section-h"><h3 style="font-size:16px">Playbook step: ${esc(j.label)}</h3><a class="hint" href="#playbook">Playbook →</a></div>
+      <div class="pb">${PB.map(([k,l],i)=>`<div class="${i===j.cur?"now":j.done[k]?"done":""}">${j.done[k]?"✓ ":""}${esc(l)}</div>`).join("")}</div>
+      ${j.acts.length?`<ul class="facts" style="columns:1;margin-top:8px">${j.acts.map(a=>`<li><b>${esc(a.t)}</b>${a.when?` · <span class="${a.cls}">${esc(a.when)}</span>`:""} <span class="hint">(${esc(a.who)})</span></li>`).join("")}</ul>`:""}</section>`)(journey(p))}
     <div class="hook"><b>Hook:</b> ${esc(p.hook||"")}</div>
     ${p.facts.length?`<ul class="facts" style="columns:1">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
     ${p.intel?`<section><div class="section-h"><h3 style="font-size:16px">Marketing snapshot</h3></div><dl class="kv">${Object.entries(p.intel).map(([k,v])=>`<dt>${esc({ads:"Meta ads",instagram:"Instagram",facebook:"Facebook",linkedin:"LinkedIn",website:"Website",reviews:"Reviews",google:"Google",leads:"Leads (est.)"}[k]||k)}</dt><dd>${typeof v==="object"&&v?Object.entries(v).map(([a,b])=>`<span class="hint">${esc(a)}:</span> ${esc(b===true?"yes":b===false?"no":b)}`).join(" · "):esc(v)}</dd>`).join("")}</dl></section>`:""}
@@ -536,7 +613,8 @@ function render(){
   const r=route(), v=$("#view");
   const focusedId=document.activeElement&&document.activeElement.id;
   if(r==="approve"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".qcard"))return; // don't clobber typing
-  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,strategy:vStrategy,activity:vActivity}[r]();
+  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,strategy:vStrategy,activity:vActivity,playbook:vPlaybook}[r]();
+  const pr=$("#pbRetry"); if(pr) pr.onclick=()=>{playbookMd=null;playbookErr=false;render()};
   const sp=$("#stratPdf"); if(sp) sp.onclick=()=>window.print();
   ["#stratRefresh","#stratRefresh2"].forEach(sel=>{const b=$(sel); if(b) b.onclick=()=>{strategyMd=null;strategyErr=false;render()}});
   if(focusedId==="pSearch"){const el=$("#pSearch");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
@@ -550,6 +628,7 @@ document.addEventListener("click",async e=>{
   const cp=t.closest("[data-copy]"); if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast("Copied")}catch(err){toast(cp.dataset.copy)}return}
   const qf=t.closest("[data-qf]"); if(qf){qFilter=qf.dataset.qf;render();return}
   const mf=t.closest("[data-mf]"); if(mf){mFilter=mf.dataset.mf;render();return}
+  const pbf=t.closest("[data-pbf]"); if(pbf){pbFilter=pbf.dataset.pbf;render();return}
   const ci=t.closest("[data-cidx]"); if(ci){const i=+ci.dataset.cidx;await mutate(s=>{const c=s.clients[i];if(c)c.status=c.status==="Cancelled"?"Active":"Cancelled"},`Client status changed: ${state.clients[i]?.firm}`);return}
   const ack=t.closest("[data-ack]");
   if(ack){const id=ack.dataset.ack,p=byId(id);ack.disabled=true;if(await mutate(s=>{const x=s.prospects.find(q=>q.id===id);x.alertAck=new Date().toISOString()},`Seen: ${p.firm} alert acknowledged`))toast("Got it. Alerts stopped for this one");return}
