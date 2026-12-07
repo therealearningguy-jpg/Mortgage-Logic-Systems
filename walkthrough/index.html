@@ -95,6 +95,31 @@ h1 em,h2 em{font-style:normal;color:var(--accent)}
 .offer s{color:var(--muted)}
 .cta{display:inline-flex;margin-top:2.6vw;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font:900 2.2vw var(--display);letter-spacing:.06em;text-transform:uppercase;padding:1.4vw 3vw;border-radius:.8vw}
 .url{margin-top:1.4vw;font-size:1.4vw;color:var(--muted)}
+/* full system grid */
+.sys{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;margin-top:2.4vw}
+.sys div{background:var(--card);border:1px solid var(--line);border-radius:1vw;padding:1.3vw 1.4vw;font-size:1.05vw;color:var(--muted);line-height:1.4}
+.sys b{display:block;color:var(--ink);font:800 1.55vw/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;margin-bottom:.4vw}
+.sys i{font-style:normal;color:var(--accent2);font:800 1vw var(--display);letter-spacing:.1em}
+.sys .hi{border-color:var(--accent);background:rgba(234,88,12,.1)}
+/* CRM pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:.7vw;background:var(--card);border:1px solid var(--line);border-radius:1.2vw;padding:1.1vw}
+.pipe .col{display:grid;gap:.5vw;align-content:start}
+.pipe h5{margin:0 0 .2vw;font:700 .85vw var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pipe .lc{margin:0;max-width:none;background:#24315A;border-radius:.5vw;padding:.55vw .6vw;font-size:.85vw;color:var(--ink);line-height:1.3}
+.pipe .lc em{display:inline-block;font-style:normal;font-size:.7vw;background:rgba(245,158,11,.18);color:var(--accent2);border-radius:99px;padding:.1vw .45vw;margin:.25vw .2vw 0 0}
+.pipe .col:last-child .lc{background:rgba(52,211,153,.15)}
+/* nurture days */
+.days{display:grid;gap:.8vw}
+.days div{display:grid;grid-template-columns:6.5vw 1fr;gap:1.2vw;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:.9vw;padding:.85vw 1.2vw;font-size:1.15vw}
+.days time{font:800 1.5vw var(--display);color:var(--accent2)}
+.days .save{border-color:var(--good);background:rgba(52,211,153,.08)}
+.days .save time{color:var(--good)}
+/* report */
+.rep{background:var(--card);border:1px solid var(--line);border-radius:1.2vw;padding:1.6vw;display:grid;gap:.9vw;font-size:1.1vw}
+.rep h5{margin:0;font:800 1.6vw var(--display);text-transform:uppercase}
+.rep .row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:.6vw;color:var(--muted)}
+.rep .row b{color:var(--ink)}
+.rep .row b.up{color:var(--good)}
 /* controls */
 .hud{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:20;background:rgba(0,0,0,.55);padding:6px;border-radius:12px;transition:opacity .3s}
 .hud button{background:#1F2A44;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:600 13px var(--body);cursor:pointer}
@@ -133,6 +158,25 @@ body.rec:hover .hud{opacity:.15}
     </div>
   </section>
 
+  <!-- 2b. The full system -->
+  <section class="scene" data-label="The full system">
+    <div>
+      <p class="kicker f">The fix · not just ads</p>
+      <h2 class="f d1">A complete <em>done-for-you</em> system</h2>
+      <p class="lead f d2">Ads bring people in. Automation makes sure <b>none of them slip through</b>. We build and run all of it.</p>
+      <div class="sys">
+        <div class="f d2"><i>01</i><b>Offer + ads</b>Meta ads with 2&ndash;3 angles, aimed at your area</div>
+        <div class="f d2"><i>02</i><b>Landing page</b>Your page and lead form, built to convert</div>
+        <div class="f d3"><i>03</i><b>Qualifying</b>Deposit, income, credit and timeline checked</div>
+        <div class="f d3 hi"><i>04</i><b>60-second reply</b>Automatic text and email, day or night</div>
+        <div class="f d4 hi"><i>05</i><b>CRM pipeline</b>Every lead tagged and tracked to funded</div>
+        <div class="f d4 hi"><i>06</i><b>Nurture</b>3&ndash;5 follow-ups over 7&ndash;10 days, then ongoing</div>
+        <div class="f d5 hi"><i>07</i><b>Reminders</b>Booking, reminders and no-show recovery</div>
+        <div class="f d5"><i>08</i><b>Tracking + reports</b>Pixel, weekly tuning, monthly report</div>
+      </div>
+    </div>
+  </section>
+
   <!-- 3. Ads -->
   <section class="scene two" data-label="Step 1 · Ads">
     <div>
@@ -150,9 +194,9 @@ body.rec:hover .hud{opacity:.15}
   </section>
 
   <!-- 4. Qualify -->
-  <section class="scene two" data-label="Step 2 · Qualify">
+  <section class="scene two" data-label="Step 2 · Landing page">
     <div>
-      <p class="kicker f">Step 2 · Qualifying funnel</p>
+      <p class="kicker f">Step 2 · Landing page + qualifying form</p>
       <h2 class="f d1">Only <em>real</em> buyers<br>reach your diary</h2>
       <div class="checks">
         <div class="f d2"><b>✓</b>Deposit or equity</div>
@@ -177,24 +221,79 @@ body.rec:hover .hud{opacity:.15}
     <div>
       <p class="kicker f">Step 3 · Instant follow-up</p>
       <h2 class="f d1">Every lead hears from<br>you in <em>60 seconds</em></h2>
-      <p class="lead f d2">Automatic text and email, day or night, plus reminders so people actually turn up to the call.</p>
+      <p class="lead f d2">Automatic text and email, day or night. It asks the key questions, and <b>only ready leads get your booking link</b>.</p>
       <div class="timer f d3">0:58<small>from form to first contact</small></div>
     </div>
     <div class="msgs">
-      <div class="bubble f d2"><small>SMS · 9:48pm</small>Hi Sarah, thanks for your enquiry with <b class="firm">us</b>! Here's a link to pick a time that suits you 📅</div>
-      <div class="bubble f d4"><small>Email · 9:48pm</small>Your remortgage options: what to have ready for your call (payslips, ID, current deal).</div>
-      <div class="bubble f d6"><small>SMS · reminder</small>See you tomorrow at 10:30. Reply 1 to confirm 👍</div>
+      <div class="bubble f d2"><small>SMS · 9:48pm</small>Hi Sarah, thanks for your enquiry with <b class="firm">us</b>! Quick one: roughly how much deposit do you have? 🏡</div>
+      <div class="bubble f d4"><small>Sarah · 9:51pm</small>About 15%, and I'm employed full time</div>
+      <div class="bubble f d6"><small>SMS · 9:51pm</small>Perfect, you're a great fit. Pick a time to speak with an adviser 📅</div>
+    </div>
+  </section>
+
+  <!-- 5b. CRM -->
+  <section class="scene two" data-label="Step 4 · Your CRM">
+    <div>
+      <p class="kicker f">Step 4 · CRM set up for you</p>
+      <h2 class="f d1">Every lead tracked<br>to <em>funded</em></h2>
+      <p class="lead f d2">Leads drop into your CRM automatically, tagged by type and moved through each stage. You always know who to call and what's in the pipeline.</p>
+      <div class="tags f d3"><span>Auto-tagged</span><span>Stage tracking</span><span>Full lead history</span><span>Works on your phone</span></div>
+    </div>
+    <div class="pipe f d1">
+      <div class="col"><h5>New</h5><div class="lc f d2">Tom<br><em>Remo</em></div><div class="lc f d3">Aisha<br><em>FTB</em></div></div>
+      <div class="col"><h5>Qualified</h5><div class="lc f d2">Sarah<br><em>Remo</em><em>15%</em></div><div class="lc f d4">Mark<br><em>Self-emp</em></div></div>
+      <div class="col"><h5>Booked</h5><div class="lc f d3">James<br><em>FTB</em></div><div class="lc f d4">Priya<br><em>BTL</em></div></div>
+      <div class="col"><h5>Application</h5><div class="lc f d4">Emma<br><em>Remo</em></div></div>
+      <div class="col"><h5>Funded</h5><div class="lc f d5">Dan<br><em>FTB</em></div></div>
+    </div>
+  </section>
+
+  <!-- 5c. Nurture -->
+  <section class="scene two" data-label="Step 5 · Nurture">
+    <div>
+      <p class="kicker f">Step 5 · Automated nurture</p>
+      <h2 class="f d1">No lead is<br><em>left behind</em></h2>
+      <p class="lead f d2">Most people don't book on day one. The system keeps following up by text and email, and wins back no-shows, <b>without you lifting a finger</b>.</p>
+    </div>
+    <div class="days">
+      <div class="f d1"><time>Day 0</time><span>Instant text + email with the booking link</span></div>
+      <div class="f d2"><time>Day 1</time><span>"Did you get a chance to look at times?"</span></div>
+      <div class="f d3"><time>Day 3</time><span>Helpful email: what lenders look for</span></div>
+      <div class="f d4"><time>Day 7</time><span>Last check-in, then monthly tips until they're ready</span></div>
+      <div class="f d5 save"><time>No-show</time><span>Same-day text with a link to rebook</span></div>
     </div>
   </section>
 
   <!-- 6. Booked -->
-  <section class="scene two" data-label="Step 4 · Booked">
+  <section class="scene two" data-label="Step 6 · Booked">
     <div>
-      <p class="kicker f">Step 4 · Booked for you</p>
+      <p class="kicker f">Step 6 · Booked for you</p>
       <h2 class="f d1">Straight into<br>your <em>calendar</em></h2>
-      <p class="lead f d2">No back-and-forth. You just turn up to calls with people who are ready, and every detail is in your CRM.</p>
+      <p class="lead f d2">No back-and-forth. Calls land in your diary with <b>2&ndash;3 text reminders</b>, so people actually turn up. Every detail is already in your CRM.</p>
     </div>
     <div class="cal f d1" id="cal"></div>
+  </section>
+
+  <!-- 6b. Managed -->
+  <section class="scene two" data-label="Step 7 · Managed weekly">
+    <div>
+      <p class="kicker f">Step 7 · Tracked and improved every week</p>
+      <h2 class="f d1">We run it.<br>You get the <em>report</em>.</h2>
+      <div class="checks">
+        <div class="f d2"><b>✓</b>Pixel + Conversions API tracking set up</div>
+        <div class="f d3"><b>✓</b>Ads and messages tuned every week</div>
+        <div class="f d4"><b>✓</b>Lead quality checked, CRM kept clean</div>
+        <div class="f d5"><b>✓</b>Clear monthly report, no jargon</div>
+      </div>
+    </div>
+    <div class="rep f d2">
+      <h5>Monthly report</h5>
+      <div class="row"><span>Cost per lead</span><b class="up">↓ falling</b></div>
+      <div class="row"><span>Leads → qualified</span><b>tracked</b></div>
+      <div class="row"><span>Booked → showed up</span><b>tracked</b></div>
+      <div class="row"><span>What we changed this month</span><b>listed</b></div>
+      <div class="row" style="border:0"><span>Plan for next month</span><b>agreed</b></div>
+    </div>
   </section>
 
   <!-- 7. Results -->
@@ -219,7 +318,7 @@ body.rec:hover .hud{opacity:.15}
       <h2 class="f d1">Built in 7 days.<br><em>Guaranteed</em> results.</h2>
       <div class="offer">
         <div class="f d2"><b><s style="font-size:.55em">£400</s> £0</b><span>Setup fee waived for Founding Partners</span></div>
-        <div class="f d3"><b>£595/mo</b><span><s>£700</s> Founding Partner price, <b style="display:inline;font:inherit;color:var(--ink)">locked for 12 months</b>. Ads, funnel, automation and reporting. No long contract</span></div>
+        <div class="f d3"><b>£595/mo</b><span><s>£700</s> Founding Partner price, <b style="display:inline;font:inherit;color:var(--ink)">locked for 12 months</b>. Ads, landing page, CRM, automation, nurture and reporting. No long contract</span></div>
         <div class="f d4"><b>15 / month</b><span>Qualified appointments by day 60, <b style="display:inline;font:inherit;color:var(--ink)">or I keep working free</b></span></div>
       </div>
     </div>
@@ -264,7 +363,7 @@ body.rec:hover .hud{opacity:.15}
   if(market==="au"||market==="nz"){
     const nz=market==="nz";
     const swap=[["remortgagers","refinancers"],["remortgaging","refinancing"],["Remortgages","Refinancing"],["Remortgaging","Refinancing"],["remortgage","refinance"],["First-time buyers","First home buyers"],["Buy-to-let","Investors"],
-      ["£400",nz?"NZ$850":"A$800"],["£595/mo",nz?"NZ$1,290/mo":"A$1,190/mo"],["£700",nz?"NZ$1,550":"A$1,400"],["£0","$0"],["· Remo","· Refi"],["· FTB","· FHB"],["· BTL","· Inv"],["20-mile radius","30 km radius"]];
+      ["£400",nz?"NZ$850":"A$800"],["£595/mo",nz?"NZ$1,290/mo":"A$1,190/mo"],["£700",nz?"NZ$1,550":"A$1,400"],["£0","$0"],["· Remo","· Refi"],["· FTB","· FHB"],["· BTL","· Inv"],["20-mile radius","30 km radius"],["Remo","Refi"],["FTB","FHB"],["BTL","Inv"]];
     const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
     nodes.forEach(n=>{let t=n.nodeValue;swap.forEach(([a,b])=>{t=t.split(a).join(b)});if(t!==n.nodeValue)n.nodeValue=t});
     document.querySelectorAll(".url").forEach(e=>e.textContent="mortgagelogicsystems.com/au · yaqoob@mortgagelogicsystems.com");
