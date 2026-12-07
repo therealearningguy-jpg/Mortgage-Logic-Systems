@@ -252,7 +252,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
-      <span style="opacity:.6">App version 7 Dec · v6</span>
+      <span style="opacity:.6">App version 8 Dec · v7</span>
     </div>
   </aside>
   <main><div class="inner" id="view"></div></main>
@@ -482,6 +482,53 @@ let pbFilter="all";
 function pbChips(){const c={};state.prospects.filter(match).forEach(p=>{const l=journey(p).label;c[l]=(c[l]||0)+1});return `<div class="tools" role="group" aria-label="Filter by playbook step"><button class="chip" data-pbf="all" aria-pressed="${pbFilter==="all"}">All steps</button>${PB.map(([,l])=>c[l]?`<button class="chip" data-pbf="${esc(l)}" aria-pressed="${pbFilter===l}">${esc(l)} · ${c[l]}</button>`:"").join("")}</div>`}
 let playbookMd=null, playbookErr=false;
 async function loadPlaybook(){try{const j=await gh("GET",null,"data/playbook.md");playbookMd=b64decode(j.content);playbookErr=false}catch(e){playbookErr=true} if(route()==="playbook")render()}
+function funnelHealth(){
+  const P=state.prospects, now=Date.now(), day=864e5;
+  const H=p=>(p.history||[]).map(h=>(h.text||h.note||"").toLowerCase()).join(" | ");
+  let em={s:0,r:0,b:0,f:0}, li={s:0,a:0,n:0,age:0,m:0,max:0}, ig={s:0,r:0,l:0}, perDay={};
+  P.forEach(p=>{const t=H(p);
+    const fe=/email 1 sent|email sent via zoho|email 1 scheduled/.test(t)||(p.sentAt&&(p.channel||"Email")==="Email");
+    if(fe){em.s++; if(["Replied","Call booked","Client","Won"].includes(p.status))em.r++;}
+    em.f+=(t.match(/follow-up \d sent/g)||[]).length;
+    if(/bounced|recipient address rejected|mailbox does not exist/.test(t))em.b++;
+    const inv=p.linkedinInvite; if(inv&&inv.sentAt){li.s++; if((inv.note||"").trim())li.n++;
+      if(p.linkedinThanksAt||/accepted (the )?linkedin/.test(t))li.a++;
+      const a=(now-new Date(inv.sentAt))/day; li.age+=a; if(a>=14)li.m++;
+      const k=String(inv.sentAt).slice(0,10); perDay[k]=(perDay[k]||0)+1;}
+    if(/instagram dm sent/.test(t))ig.s++; if(/instagram reply|replied on ig|replied on instagram/.test(t))ig.r++;
+    ig.l+=(t.match(/liked (an instagram|their latest instagram)/g)||[]).length;
+  });
+  li.age=li.s?li.age/li.s:0; li.max=Math.max(0,...Object.values(perDay));
+  const pc=(a,b)=>b?Math.round(1000*a/b)/10:null;
+  const rows=[
+    {pl:"Email",m:"Reply rate",a:em.r,s:em.s,bar:5,barT:"5–10%",x:`${em.f} follow-ups · ${em.b} bounced (${pc(em.b,em.s)??0}%, bar under 2%)`},
+    {pl:"LinkedIn",m:"Acceptance",a:li.a,s:li.s,bar:30,barT:"30% at 14 days",x:`${li.n}/${li.s} with a note · avg ${li.age.toFixed(1)} days old`},
+    {pl:"Instagram",m:"Reply rate",a:ig.r,s:ig.s,bar:30,barT:"30%",x:`${ig.l} likes (soft touches)`},
+    {pl:"Facebook",m:"Acceptance",a:0,s:0,bar:30,barT:"30%",x:"Not started"},
+    {pl:"Phone",m:"Meeting rate",a:0,s:0,bar:11,barT:"about 11%",x:"No UK number yet"}];
+  const why=[];
+  if(li.s&&li.n/li.s<.5)why.push(["LinkedIn",`${li.s-li.n} of ${li.s} requests went without a note, so they look like a stranger's request`,"Profile view first, a note when one is free, engage with a post first"]);
+  if(li.s&&!li.m)why.push(["LinkedIn",`Too early to judge: requests are ${li.age.toFixed(1)} days old on average; the flowchart judges at 14 days`,"Hold at 6 a day, judge on 18 Dec"]);
+  if(li.max>6)why.push(["LinkedIn",`Up to ${li.max} requests in one day from a new account (flowchart ramp: 2 → 4 → 6)`,"6 a day cap until 30% accept"]);
+  if(em.s>=20&&!em.r)why.push(["Email",`0 replies from ${em.s} first emails: usually means they aren't being seen (spam/Promotions), not bad copy`,"Inbox-placement check + slow ramp + Loom"]);
+  if(em.s&&em.b/em.s>.02)why.push(["Email",`Bounce rate ${pc(em.b,em.s)}% (bar under 2%)`,"Verify every address before sending"]);
+  why.push(["Email","No warm-up, up to 40 a day in week 1, Zoho block on 6 Dec","Ramp: 6 new a day now, +3 every 5 days"]);
+  if(!(state.settings||{}).loom)why.push(["All","No Loom yet, so follow-ups can't 'give first'","Record the general Loom"]);
+  if(ig.s<5)why.push(["Instagram",`Only ${ig.s} DM so far: too few to measure`,"Follow + like, DM next day, 5–10 a day"]);
+  why.push(["Facebook","Not started","Warm the real profile, join 3 small broker groups"]);
+  why.push(["Phone","No UK number, so the strongest channel is unused","Get a UK number, call Platinum 13:00–16:00 PKT"]);
+  const likely=[["LinkedIn","New profile, few connections, little posting"],["All","No clients or case studies yet, so trust in MLS is low"],["All","December is a quiet month for brokers"]];
+  return {rows,why,likely,pc};
+}
+function vHealth(){const h=funnelHealth();
+  return `<section class="card pad"><div class="section-h"><h3>Acceptance and reply rates by platform</h3><span class="hint">vs the flowchart bars</span></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Platform</th><th>Measure</th><th>Result</th><th>Bar</th><th>Detail</th></tr></thead><tbody>
+  ${h.rows.map(r=>{const v=h.pc(r.a,r.s);const ok=v!==null&&v>=r.bar;return `<tr><td><b>${r.pl}</b></td><td>${r.m}</td><td><b style="color:${v===null?"inherit":ok?"#0a7d3b":"#b42318"}">${v===null?"–":v+"%"}</b> <span class="hint">${r.a}/${r.s}</span></td><td>${r.barT}</td><td class="hint">${esc(r.x)}</td></tr>`}).join("")}
+  </tbody></table></div>
+  <div class="section-h" style="margin-top:14px"><h3 style="font-size:16px">Why we're behind (from our data)</h3></div>
+  <div class="feed">${h.why.map(([pl,w,f])=>`<div><time>${pl}</time><span>${esc(w)} → <b>${esc(f)}</b></span></div>`).join("")}</div>
+  <div class="section-h" style="margin-top:14px"><h3 style="font-size:16px">Likely causes (can't be measured yet)</h3></div>
+  <div class="feed">${h.likely.map(([pl,w])=>`<div><time>${pl}</time><span>${esc(w)}</span></div>`).join("")}</div></section>`}
 function vPlaybook(){
   if(playbookMd===null&&!playbookErr)loadPlaybook();
   const P=state.prospects; const c={};P.forEach(p=>{const l=journey(p).label;c[l]=(c[l]||0)+1});
@@ -491,6 +538,7 @@ function vPlaybook(){
     <div class="funnel" style="grid-template-columns:repeat(8,minmax(0,1fr))">${PB.map(([,l])=>`<div><b>${c[l]||0}</b><span>${esc(l)}</span></div>`).join("")}</div>
     ${due.length?`<div class="section-h" style="margin-top:16px"><h3 style="font-size:16px">Due today or overdue</h3></div><div class="feed">${due.map(x=>`<div><time class="${x.a.cls}">${esc(x.a.when)}</time><span><button class="copy" data-open="${esc(x.p.id)}">${esc(x.p.firm)}</button> · ${esc(x.a.t)}</span></div>`).join("")}</div>`:""}
   </section>
+  ${vHealth()}
   <article class="card doc">${playbookMd!==null?mdToHtml(playbookMd):playbookErr?`<p>Couldn't load the playbook. <button class="btn sm" id="pbRetry">Try again</button></p>`:`<p class="hint">Loading playbook…</p>`}</article>`;
 }
 function vPipeline(){
