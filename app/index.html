@@ -252,7 +252,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
-      <span style="opacity:.6">App version 8 Dec · v7</span>
+      <span style="opacity:.6">App version 8 Dec · v8</span>
     </div>
   </aside>
   <main><div class="inner" id="view"></div></main>
@@ -362,13 +362,14 @@ const ICONS={
   activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>'};
 ICONS.strategy='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>';
 ICONS.playbook='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20M8 7h8M8 11h6"/></svg>';
-const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["playbook","Playbook"],["clients","Clients"],["strategy","Strategy"],["activity","Activity"]];
+ICONS.tests='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>';
+const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["playbook","Playbook"],["tests","Tests"],["clients","Clients"],["strategy","Strategy"],["activity","Activity"]];
 function route(){const h=(location.hash||"#today").slice(1);return ROUTES.some(r=>r[0]===h)?h:"today"}
 function renderNav(){
   const r=route(), q=state?counts().queue:0;
   const item=([k,l],mobile)=>`<a href="#${k}" ${k===r?'aria-current="page"':""}>${ICONS[k]}<span>${l}</span>${k==="approve"&&q?`<span class="badge">${q}</span>`:""}</a>`;
   $("#nav").innerHTML=ROUTES.map(x=>item(x)).join("");
-  $("#tabbar").innerHTML=ROUTES.filter(x=>!["prospects","activity",state&&state.clients.length?"":"clients"].includes(x[0])).map(x=>item(x,true)).join("");
+  $("#tabbar").innerHTML=ROUTES.filter(x=>!["prospects","activity","strategy",state&&state.clients.length?"":"clients"].includes(x[0])).map(x=>item(x,true)).join("");
 }
 
 /* ---------- views ---------- */
@@ -529,6 +530,30 @@ function vHealth(){const h=funnelHealth();
   <div class="feed">${h.why.map(([pl,w,f])=>`<div><time>${pl}</time><span>${esc(w)} → <b>${esc(f)}</b></span></div>`).join("")}</div>
   <div class="section-h" style="margin-top:14px"><h3 style="font-size:16px">Likely causes (can't be measured yet)</h3></div>
   <div class="feed">${h.likely.map(([pl,w])=>`<div><time>${pl}</time><span>${esc(w)}</span></div>`).join("")}</div></section>`}
+function vTests(){
+  const X=(state.experiments||[]).slice();
+  const col={"worked":"#0a7d3b","did not work":"#b42318","inconclusive":"#b54708","running":"#1d4ed8"};
+  const tag=st=>`<span style="font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff;background:${col[st]||"#667085"}">${esc(st==="running"?"Running":st==="worked"?"Worked":st==="did not work"?"Didn't work":"Too early to tell")}</span>`;
+  const run=X.filter(x=>x.status==="running"), done=X.filter(x=>x.status!=="running").reverse();
+  const cnt=k=>X.filter(x=>x.status===k).length;
+  const daysLeft=x=>{const d=Math.ceil((new Date(x.end+"T23:59:00")-Date.now())/864e5);return d>0?`${d} day${d>1?"s":""} left`:"result due at the Sunday review"};
+  const learn=X.filter(x=>x.learnings);
+  return `<div class="page-h"><div><h1>Tests</h1><p>One change at a time, measured every Sunday: keep what works, drop what doesn't (course flowcharts p359–360)</p></div></div>
+  <section class="card pad"><div class="funnel" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div><b style="color:${col.running}">${cnt("running")}</b><span>Running now</span></div>
+    <div><b style="color:${col.worked}">${cnt("worked")}</b><span>Worked</span></div>
+    <div><b style="color:${col["did not work"]}">${cnt("did not work")}</b><span>Didn't work</span></div>
+    <div><b style="color:${col.inconclusive}">${cnt("inconclusive")}</b><span>Too early to tell</span></div></div></section>
+  <section class="card pad"><div class="section-h"><h3>Running this week</h3></div>
+    ${run.length?run.map(x=>`<div style="border-top:1px solid var(--line);padding:12px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tag(x.status)} <b>${esc(x.id)} · ${esc(x.channel)}</b> <span class="hint">${esc(x.start)} → ${esc(x.end)} · ${daysLeft(x)}</span></div>
+      <p style="margin:6px 0 2px"><b>Change:</b> ${esc(x.change)}</p><p class="hint" style="margin:0">Expecting: ${esc(x.hypothesis)} · Measuring: ${esc(x.metric)} · Before: ${esc(x.baseline)}</p>${x.result?`<p style="margin:4px 0 0"><b>So far:</b> ${esc(x.result)}</p>`:""}</div>`).join(""):`<p class="hint">Nothing running. A new test starts every Monday.</p>`}
+  </section>
+  <section class="card pad"><div class="section-h"><h3>Results: what worked, what didn't, and why</h3></div>
+    ${done.length?done.map(x=>`<div style="border-top:1px solid var(--line);padding:12px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tag(x.status)} <b>${esc(x.id)} · ${esc(x.channel)}</b> <span class="hint">${esc(x.start)} → ${esc(x.end)}</span></div>
+      <p style="margin:6px 0 2px"><b>Tried:</b> ${esc(x.change)}</p><p style="margin:2px 0"><b>Result:</b> ${esc(x.result)}</p><p style="margin:2px 0"><b>Why:</b> ${esc(x.why)}</p>${x.next?`<p style="margin:2px 0"><b>Next:</b> ${esc(x.next)}</p>`:""}</div>`).join(""):`<p class="hint">No finished tests yet.</p>`}
+  </section>
+  ${learn.length?`<section class="card pad"><div class="section-h"><h3>What we've learned so far</h3></div><ul style="margin:0;padding-left:18px">${learn.map(x=>`<li style="margin:4px 0">${esc(x.learnings)} <span class="hint">(${esc(x.id)})</span></li>`).join("")}</ul></section>`:""}`;
+}
 function vPlaybook(){
   if(playbookMd===null&&!playbookErr)loadPlaybook();
   const P=state.prospects; const c={};P.forEach(p=>{const l=journey(p).label;c[l]=(c[l]||0)+1});
@@ -663,7 +688,7 @@ function render(){
   const r=route(), v=$("#view");
   const focusedId=document.activeElement&&document.activeElement.id;
   if(r==="approve"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".qcard"))return; // don't clobber typing
-  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,strategy:vStrategy,activity:vActivity,playbook:vPlaybook}[r]();
+  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,strategy:vStrategy,activity:vActivity,playbook:vPlaybook,tests:vTests}[r]();
   const pr=$("#pbRetry"); if(pr) pr.onclick=()=>{playbookMd=null;playbookErr=false;render()};
   const sp=$("#stratPdf"); if(sp) sp.onclick=()=>window.print();
   ["#stratRefresh","#stratRefresh2"].forEach(sel=>{const b=$(sel); if(b) b.onclick=()=>{strategyMd=null;strategyErr=false;render()}});
