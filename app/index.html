@@ -215,6 +215,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
 .tier{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--sunken);color:var(--muted)}
 .tier-Platinum{background:var(--navy);color:var(--navy-ink)}.tier-Gold{background:var(--warn-soft);color:var(--warn)}
 @media (max-width:600px){.pb{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sig{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px;margin-top:3px;background:var(--accent-soft);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -251,7 +252,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
-      <span style="opacity:.6">App version 7 Dec · v5</span>
+      <span style="opacity:.6">App version 7 Dec · v6</span>
     </div>
   </aside>
   <main><div class="inner" id="view"></div></main>
@@ -514,7 +515,7 @@ function vProspects(){
   ${marketChips()}${pbChips()}
   <div class="tools"><input class="search" id="pSearch" placeholder="Search firm, name or city" value="${esc(pSearch)}" aria-label="Search"></div>
   <div class="card tbl-wrap"><table><thead><tr><th>#</th><th>Country</th><th>Firm</th><th>Contact</th><th>City</th><th>Stage</th><th>Playbook step</th><th>Next step</th></tr></thead><tbody>
-  ${list.map(p=>`<tr class="click" data-open="${esc(p.id)}" tabindex="0"><td class="num">${esc(p.n)}</td><td>${mTag(p)}</td><td><b>${esc(p.firm)}</b></td><td>${esc(p.contact)}</td><td>${esc(p.city)}</td><td>${pill(p.status)} ${tierTag(p)}</td>${(j=>`<td>${pbBar(j)}<span class="hint">${esc(j.label)}</span></td><td>${nextLine(j)}</td>`)(journey(p))}</tr>`).join("")||`<tr><td colspan="8" class="empty">No matches</td></tr>`}
+  ${list.map(p=>`<tr class="click" data-open="${esc(p.id)}" tabindex="0"><td class="num">${esc(p.n)}</td><td>${mTag(p)}</td><td><b>${esc(p.firm)}</b>${(p.signals||[]).length?`<div>${p.signals.slice(0,2).map(x=>`<span class="sig">⚡ ${esc(x)}</span>`).join(" ")}</div>`:""}</td><td>${esc(p.contact)}</td><td>${esc(p.city)}</td><td>${pill(p.status)} ${tierTag(p)}</td>${(j=>`<td>${pbBar(j)}<span class="hint">${esc(j.label)}</span></td><td>${nextLine(j)}</td>`)(journey(p))}</tr>`).join("")||`<tr><td colspan="8" class="empty">No matches</td></tr>`}
   </tbody></table></div>`;
 }
 function vClients(){
@@ -586,6 +587,7 @@ function openDrawer(id){
     ${(j=>`<section><div class="section-h"><h3 style="font-size:16px">Playbook step: ${esc(j.label)}</h3><a class="hint" href="#playbook">Playbook →</a></div>
       <div class="pb">${PB.map(([k,l],i)=>`<div class="${i===j.cur?"now":j.done[k]?"done":""}">${j.done[k]?"✓ ":""}${esc(l)}</div>`).join("")}</div>
       ${j.acts.length?`<ul class="facts" style="columns:1;margin-top:8px">${j.acts.map(a=>`<li><b>${esc(a.t)}</b>${a.when?` · <span class="${a.cls}">${esc(a.when)}</span>`:""} <span class="hint">(${esc(a.who)})</span></li>`).join("")}</ul>`:""}</section>`)(journey(p))}
+    ${(p.signals||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px"><b style="font-size:13px">Buying signals:</b>${p.signals.map(x=>`<span class="sig">⚡ ${esc(x)}</span>`).join("")}</div>`:""}
     <div class="hook"><b>Hook:</b> ${esc(p.hook||"")}</div>
     ${p.facts.length?`<ul class="facts" style="columns:1">${p.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
     ${p.intel?`<section><div class="section-h"><h3 style="font-size:16px">Marketing snapshot</h3></div><dl class="kv">${Object.entries(p.intel).map(([k,v])=>`<dt>${esc({ads:"Meta ads",instagram:"Instagram",facebook:"Facebook",linkedin:"LinkedIn",website:"Website",reviews:"Reviews",google:"Google",leads:"Leads (est.)"}[k]||k)}</dt><dd>${typeof v==="object"&&v?Object.entries(v).map(([a,b])=>`<span class="hint">${esc(a)}:</span> ${esc(b===true?"yes":b===false?"no":b)}`).join(" · "):esc(v)}</dd>`).join("")}</dl></section>`:""}
