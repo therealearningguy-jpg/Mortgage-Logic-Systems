@@ -216,6 +216,45 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
 .tier-Platinum{background:var(--navy);color:var(--navy-ink)}.tier-Gold{background:var(--warn-soft);color:var(--warn)}
 @media (max-width:600px){.pb{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sig{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px;margin-top:3px;background:var(--accent-soft);color:var(--accent)}
+
+/* text never runs past the card */
+.doc{max-width:980px;overflow-wrap:anywhere}
+.doc pre{white-space:pre-wrap;overflow-x:auto;max-width:100%}
+.doc table{display:block;overflow-x:auto;max-width:100%}
+/* flowcharts (course style) */
+#view>*{min-width:0}
+.fc-wrap{overflow-x:auto;max-width:100%;margin:14px 0 18px;padding:16px 8px;background:var(--sunken);border-radius:14px}
+.fc{display:flex;flex-direction:column;align-items:center;min-width:min-content;margin:0 auto}
+.fc-n{width:220px;max-width:220px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.35;text-align:left;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.fc-n b{display:block;font-weight:700;color:var(--ink)}
+.fc-n span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.fc-start{background:#111827;border-color:#111827;color:#fff}.fc-start b{color:#fff}.fc-start span{color:#cbd5e1}
+.fc-end{background:#067647;border-color:#067647}.fc-end b{color:#fff}.fc-end span{color:#d1fadf}
+.fc-decide{background:#fffaeb;border:1.5px dashed #f79009;border-left:4px solid #f79009}
+.fc-decide b::before{content:"? ";color:#b54708}
+.fc-who{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:0 5px;margin-right:5px;background:var(--accent);color:#fff;vertical-align:1px}
+.fc-who.m{background:#7a5af8}
+.fc-a{width:2px;height:16px;background:#98a2b3;position:relative;flex:none}
+.fc-a::after{content:"";position:absolute;bottom:-1px;left:-4px;border:5px solid transparent;border-top:6px solid #98a2b3;border-bottom:0}
+.fc-br{display:flex;gap:14px;align-items:flex-start;justify-content:center}
+.fc-col{display:flex;flex-direction:column;align-items:center;position:relative;padding-top:16px}
+.fc-col::before{content:"";position:absolute;top:0;left:-7px;right:-7px;border-top:2px solid #98a2b3}
+.fc-col:first-child::before{left:50%}.fc-col:last-child::before{right:50%}
+.fc-col:only-child::before{display:none}
+.fc-col::after{content:"";position:absolute;top:0;left:50%;width:2px;height:16px;background:#98a2b3}
+.fc-lbl{position:relative;z-index:1;font-size:11px;font-weight:700;background:var(--surface);border:1px solid #d0d5dd;border-radius:999px;padding:1px 9px;margin:0 0 6px;color:#344054}
+.fc-lbl.yes{border-color:#75e0a7;color:#067647}.fc-lbl.no{border-color:#fda29b;color:#b42318}
+.fc-br .fc-n{width:170px;max-width:170px}
+.fc-br .fc-br .fc-n{width:150px;max-width:150px}
+@media (max-width:600px){.fc-n{width:180px;max-width:180px}}
+/* global search */
+.gsearch{position:sticky;top:0;z-index:20;padding:10px 0 6px;background:var(--bg,transparent)}
+.gsearch input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:11px 14px 11px 38px;border:1px solid var(--line);border-radius:12px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23667085' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;color:var(--ink)}
+.gsearch input:focus{outline:2px solid var(--accent);outline-offset:1px}
+mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
+.sr{border-top:1px solid var(--line);padding:10px 0}.sr:first-of-type{border-top:0}
+.sr .t{font-weight:700}.sr .s{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
+.qa{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -252,10 +291,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
-      <span style="opacity:.6">App version 8 Dec · v8</span>
+      <span style="opacity:.6">App version 8 Dec · v9</span>
     </div>
   </aside>
-  <main><div class="inner" id="view"></div></main>
+  <main><div class="inner"><form class="gsearch no-print" id="gsearch" role="search"><input id="gq" type="search" autocomplete="off" placeholder="Search anything: a broker, a city, &quot;no-show&quot;, &quot;what should I do today&quot;… or ask a question" aria-label="Search"></form></div><div class="inner" id="view"></div></main>
   <nav class="tabbar" id="tabbar"></nav>
 </div>
 <div id="drawerRoot"></div>
@@ -364,7 +403,8 @@ ICONS.strategy='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 ICONS.playbook='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20M8 7h8M8 11h6"/></svg>';
 ICONS.tests='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>';
 const ROUTES=[["today","Today"],["approve","Approve"],["pipeline","Pipeline"],["prospects","Prospects"],["playbook","Playbook"],["tests","Tests"],["clients","Clients"],["strategy","Strategy"],["activity","Activity"]];
-function route(){const h=(location.hash||"#today").slice(1);return ROUTES.some(r=>r[0]===h)?h:"today"}
+function route(){const h=(location.hash||"#today").slice(1);if(h.startsWith("search"))return "search";return ROUTES.some(r=>r[0]===h)?h:"today"}
+function searchQ(){const h=location.hash||"";const i=h.indexOf("q=");return i<0?"":decodeURIComponent(h.slice(i+2))}
 function renderNav(){
   const r=route(), q=state?counts().queue:0;
   const item=([k,l],mobile)=>`<a href="#${k}" ${k===r?'aria-current="page"':""}>${ICONS[k]}<span>${l}</span>${k==="approve"&&q?`<span class="badge">${q}</span>`:""}</a>`;
@@ -482,7 +522,7 @@ function tierTag(p){return p.tier?`<span class="tier tier-${esc(p.tier)}">${esc(
 let pbFilter="all";
 function pbChips(){const c={};state.prospects.filter(match).forEach(p=>{const l=journey(p).label;c[l]=(c[l]||0)+1});return `<div class="tools" role="group" aria-label="Filter by playbook step"><button class="chip" data-pbf="all" aria-pressed="${pbFilter==="all"}">All steps</button>${PB.map(([,l])=>c[l]?`<button class="chip" data-pbf="${esc(l)}" aria-pressed="${pbFilter===l}">${esc(l)} · ${c[l]}</button>`:"").join("")}</div>`}
 let playbookMd=null, playbookErr=false;
-async function loadPlaybook(){try{const j=await gh("GET",null,"data/playbook.md");playbookMd=b64decode(j.content);playbookErr=false}catch(e){playbookErr=true} if(route()==="playbook")render()}
+async function loadPlaybook(){try{const j=await gh("GET",null,"data/playbook.md");playbookMd=b64decode(j.content);playbookErr=false}catch(e){playbookErr=true} if(["playbook","search"].includes(route()))render()}
 function funnelHealth(){
   const P=state.prospects, now=Date.now(), day=864e5;
   const H=p=>(p.history||[]).map(h=>(h.text||h.note||"").toLowerCase()).join(" | ");
@@ -615,10 +655,105 @@ let strategyMd=null, strategyAt=null, strategyErr=false;
 async function loadStrategy(){
   try{const j=await gh("GET",null,"data/strategy.md");strategyMd=b64decode(j.content);strategyAt=new Date();strategyErr=false}
   catch(e){strategyErr=true}
-  if(route()==="strategy")render();
+  if(["strategy","search"].includes(route()))render();
+}
+/* ---------- flowcharts: ```flow blocks in markdown ---------- */
+function flowParse(src){
+  const lines=src.split("\n").filter(l=>l.trim()).map(l=>({ind:l.match(/^ */)[0].length,t:l.trim()}));
+  let i=0;
+  function seq(ind){const out=[];
+    while(i<lines.length&&lines[i].ind>=ind){
+      const L=lines[i]; if(L.ind>ind)break;
+      const m=L.t.match(/^(start|step|decide|end)\s+(.*)$/); i++;
+      if(!m)continue;
+      const [title,detail]=m[2].split(" | ");
+      const n={k:m[1],title:title.trim(),detail:(detail||"").trim()};
+      if(n.k==="decide"){n.br=[];
+        while(i<lines.length&&lines[i].ind>ind&&!/^(start|step|decide|end)\s/.test(lines[i].t)){
+          const lab=lines[i].t, bi=lines[i].ind; i++; n.br.push({label:lab,nodes:seq(bi+2)});}
+      }
+      out.push(n);
+    }
+    return out;}
+  return seq(lines.length?lines[0].ind:0);
+}
+function flowNode(n){
+  let t=esc(n.title);
+  const who=t.match(/^(C|M):\s*/); if(who){t=`<i class="fc-who ${who[1]==="M"?"m":""}" title="${who[1]==="M"?"Muhammad":"Claude"}">${who[1]==="M"?"YOU":"CLAUDE"}</i>`+t.slice(who[0].length)}
+  return `<div class="fc-n fc-${n.k}"><b>${t}</b>${n.detail?`<span>${esc(n.detail)}</span>`:""}</div>`;
+}
+function flowSeq(nodes){
+  return nodes.map((n,ix)=>{
+    let h=(ix?'<div class="fc-a"></div>':"")+flowNode(n);
+    if(n.k==="decide"&&n.br&&n.br.length){
+      h+='<div class="fc-a"></div><div class="fc-br">'+n.br.map(b=>{const cls=/^yes/i.test(b.label)?"yes":/^no\b|^no$/i.test(b.label)?"no":"";
+        return `<div class="fc-col"><span class="fc-lbl ${cls}">${esc(b.label)}</span>${flowSeq(b.nodes)}</div>`}).join("")+'</div>';
+    }
+    return h;}).join("");
+}
+function flowHtml(src){try{return `<div class="fc-wrap"><div class="fc">${flowSeq(flowParse(src))}</div></div>`}catch(e){return `<pre>${esc(src)}</pre>`}}
+
+/* ---------- global search ---------- */
+const STOP=new Set("a an the and or of to in on for is are was were be i we you my our it this that what which who how why when where do does did should can could would will with about from at by as me us show tell find see any all have has".split(" "));
+function terms(q){return [...new Set(q.toLowerCase().replace(/[^\w£$%@.\s'-]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)&&w.length>1))]}
+function rxFor(T){return T.length?new RegExp("("+T.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi"):null}
+function hl(text,T){const r=rxFor(T);const e=esc(text||"");return r?e.replace(r,"<mark>$1</mark>"):e}
+function snip(text,T,n=170){text=String(text||"").replace(/\s+/g," ");const r=rxFor(T);let i=0;if(r){const m=r.exec(text);if(m)i=Math.max(0,m.index-60)}const s=text.slice(i,i+n);return (i?"…":"")+hl(s,T)+(i+n<text.length?"…":"")}
+function wcount(low,t){let n=0,i=low.indexOf(t);while(i>=0){if(i===0||!/[a-z0-9]/.test(low[i-1]))n++;i=low.indexOf(t,i+t.length)}return n}
+function scoreText(text,T,loose){const low=String(text||"").toLowerCase();let sc=0,hit=0;T.forEach(t=>{const c=wcount(low,t);if(c){hit++;sc+=Math.min(c,5)}});const need=loose?1:T.length>=2?Math.ceil(T.length*.6):1;return hit>=need?sc+hit*3+(hit===T.length?10:0):0}
+function vals(o){if(o==null)return "";if(typeof o!=="object")return String(o);return Object.values(o).map(vals).join(" ")}
+function mdSections(md,src){if(!md)return[];const out=[];let cur=null;
+  md.split("\n").forEach(l=>{const m=l.match(/^(#{2,3})\s+(.*)/);if(m){cur={src,title:m[2].replace(/[*_`]/g,""),body:""};out.push(cur)}else if(cur)cur.body+=l+"\n"});return out}
+let searchTimer=null;
+function bindSearch(){const f=$("#gsearch"),q=$("#gq");if(!f||f.dataset.b)return;f.dataset.b=1;
+  const go=()=>{const v=q.value.trim();if(!v){if(route()==="search")location.hash="#today";return}location.hash="#search?q="+encodeURIComponent(v)};
+  q.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(go,300)});
+  f.addEventListener("submit",e=>{e.preventDefault();clearTimeout(searchTimer);go()});
+  document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test((document.activeElement||{}).tagName||"")){e.preventDefault();q.focus()}});
+}
+function vSearch(){
+  const q=searchQ(), T=terms(q);
+  if(playbookMd===null&&!playbookErr)loadPlaybook();
+  if(strategyMd===null&&!strategyErr)loadStrategy();
+  if(!q)return `<div class="page-h"><div><h1>Search</h1><p>Type above</p></div></div>`;
+  const P=state.prospects, R=[];
+  // prospects
+  P.forEach(p=>{const big=[p.firm,p.contact,p.city,p.market,p.status,p.tier,p.channel,p.email,p.instagram,p.linkedin,p.hook,(p.facts||[]).join(" "),p.lastNote,p.notes,p.myNotes,(p.signals||[]).join(" "),(p.history||[]).map(h=>h.text).join(" "),vals(p.intel)].join(" ");
+    const sc=scoreText(big,T)+scoreText(p.firm+" "+p.contact+" "+(p.city||""),T,true)*3; if(sc)R.push({k:"Prospect",sc,id:p.id,title:`${p.firm} · ${p.contact||""}`,sub:`${p.status} · ${p.city||""} · Next: ${(journey(p).acts.find(a=>a.due)||journey(p).acts[0]||{t:"—"}).t}`,snip:snip(big,T)})});
+  (state.experiments||[]).forEach(x=>{const big=[x.id,x.channel,x.change,x.hypothesis,x.result,x.why,x.next,x.learnings,x.status].join(" ");const sc=scoreText(big,T);if(sc)R.push({k:"Test",sc,go:"#tests",title:`${x.id} · ${x.channel} · ${x.status}`,sub:x.change,snip:snip(big,T)})});
+  (state.questions||[]).forEach(x=>{const big=x.q+" "+(x.answer||"");const sc=scoreText(big,T);if(sc)R.push({k:"Asked before",sc:sc+5,qa:x,title:x.q,sub:x.status,snip:snip(x.answer||"Waiting for Claude's answer",T)})});
+  state.activity.slice(-300).forEach(a=>{const sc=scoreText(a.text,T);if(sc)R.push({k:"Activity",sc:sc*.6,go:"#activity",title:(a.at||"").slice(0,16).replace("T"," "),sub:"",snip:snip(a.text,T)})});
+  const docs=[...mdSections(playbookMd,"Playbook"),...mdSections(strategyMd,"Strategy")].map(d=>({...d,sc:scoreText(d.title,T,true)*3+scoreText(d.body,T)})).filter(d=>d.sc>=8).sort((a,b)=>b.sc-a.sc);
+  // intent: "what should I do"
+  const doNow=/what (should|do) i|to ?do|today|next|due|overdue|priority/i.test(q);
+  const due=P.map(p=>({p,a:journey(p).acts.find(a=>a.due)})).filter(x=>x.a&&x.a.cls).sort((x,y)=>x.a.due-y.a.due);
+  const data=R.filter(r=>r.k!=="Activity").sort((a,b)=>b.sc-a.sc), act=R.filter(r=>r.k==="Activity").sort((a,b)=>b.sc-a.sc).slice(0,8);
+  const isQ=/\?$|^(how|what|why|when|should|can|which|who|is|do|does)\b/i.test(q);
+  const row=r=>`<div class="sr"><div class="t">${r.id?`<button class="copy" data-open="${esc(r.id)}">${hl(r.title,T)}</button>`:r.go?`<a href="${r.go}">${hl(r.title,T)}</a>`:hl(r.title,T)} <span class="hint">· ${esc(r.k)}</span></div>${r.sub?`<div class="s">${hl(r.sub,T)}</div>`:""}<div class="s">${r.snip}</div></div>`;
+  const pbBlock=docs.slice(0,3).map((d,ix)=>`<details ${ix===0?"open":""} class="qa"><summary><b>${hl(d.title,T)}</b> <span class="hint">· ${d.src}</span></summary><div class="doc" style="padding:8px 0 0">${hlHtml(mdToHtml(d.body),T)}</div></details>`).join("");
+  const DATA=data.length?`<section class="card pad"><div class="section-h"><h3>In our data</h3></div>${data.slice(0,25).map(row).join("")}</section>`:"";
+  const PB=docs.length?`<section class="card pad"><div class="section-h"><h3>${isQ?"Answer from our playbook":data.length?"What the playbook says":"Nothing in our data, so here's what the playbook says"}</h3><a class="hint" href="#playbook">Open playbook →</a></div>${pbBlock}</section>`:"";
+  const asked=(state.questions||[]).find(x=>x.q.trim().toLowerCase()===q.trim().toLowerCase());
+  return `<div class="page-h"><div><h1>Search</h1><p>“${esc(q)}” · ${data.length} in our data · ${docs.length} playbook/strategy sections</p></div></div>
+  ${doNow?`<section class="card pad"><div class="section-h"><h3>What to do now</h3><a class="hint" href="#today">Today →</a></div>${due.length?`<div class="feed">${due.slice(0,12).map(x=>`<div><time class="${x.a.cls}">${esc(x.a.when)}</time><span><button class="copy" data-open="${esc(x.p.id)}">${esc(x.p.firm)}</button> · ${esc(x.a.t)}</span></div>`).join("")}</div>`:`<p class="hint">Nothing due or overdue. Approvals: ${counts().queue||0}.</p>`}</section>`:""}
+  ${isQ?PB+DATA:DATA+PB}
+  <section class="card pad"><div class="section-h"><h3>Ask Claude</h3><span class="hint">researched answer, using the playbook + web research</span></div>
+    ${asked?qaHtml(asked):`<p class="hint" style="margin:0 0 10px">${isQ||!data.length?"Want a fuller answer? Claude researches it, checks it against our playbook and data, and answers here (within the hour; the hourly task picks it up).":"Ask this as a question and Claude will research it and answer here."}</p><button class="btn primary" id="askClaude">Ask Claude: “${esc(q.slice(0,80))}”</button>`}
+  </section>
+  ${act.length?`<section class="card pad"><div class="section-h"><h3>In the activity log</h3></div>${act.map(row).join("")}</section>`:""}
+  ${(state.questions||[]).filter(x=>x!==asked).length?`<section class="card pad"><div class="section-h"><h3>Earlier questions</h3></div>${(state.questions||[]).filter(x=>x!==asked).slice().reverse().slice(0,10).map(qaHtml).join("")}</section>`:""}`;
+}
+function hlHtml(html,T){const r=rxFor(T);if(!r)return html;return html.replace(/>([^<]+)</g,(m,t)=>">"+t.replace(r,"<mark>$1</mark>")+"<")}
+function qaHtml(x){return `<div class="qa"><div><b>Q: ${esc(x.q)}</b> <span class="hint">· ${esc((x.at||"").slice(0,16).replace("T"," "))} · ${esc(x.status||"Waiting")}</span></div>${x.answer?`<div class="doc" style="padding:6px 0 0">${mdToHtml(x.answer)}</div>${(x.sources||[]).length?`<p class="hint">Sources: ${(x.sources||[]).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,"").slice(0,50))}</a>`).join(" · ")}</p>`:""}`:`<p class="hint" style="margin:6px 0 0">Waiting for Claude. The hourly task answers it with research and our playbook.</p>`}</div>`}
+async function askClaude(q){
+  const id="q"+Date.now().toString(36);
+  const ok=await mutate(s=>{s.questions=s.questions||[];if(!s.questions.some(x=>x.q.trim().toLowerCase()===q.trim().toLowerCase()))s.questions.push({id,q,at:new Date().toISOString(),status:"Waiting"})},`Question for Claude: ${q.slice(0,80)}`);
+  if(ok)toast("Sent to Claude. The answer appears here within the hour");
 }
 function mdToHtml(md){
-  if(window.marked){try{window.marked.use({renderer:{html:t=>esc(typeof t==="string"?t:t.text)}});return window.marked.parse(md)}catch(e){}}
+  const flows=[];md=String(md||"").replace(/```flow\n([\s\S]*?)```/g,(m,src)=>{flows.push(src);return `\n\nFLOWCHART${flows.length-1}TOKEN\n\n`});
+  const put=h=>h.replace(/(?:<p>)?FLOWCHART(\d+)TOKEN(?:<\/p>)?/g,(m,i)=>flowHtml(flows[+i]));
+  if(window.marked){try{window.marked.use({renderer:{html:t=>esc(typeof t==="string"?t:t.text)}});return put(window.marked.parse(md))}catch(e){}}
   return `<pre style="white-space:pre-wrap">${esc(md)}</pre>`;
 }
 function vStrategy(){
@@ -688,7 +823,9 @@ function render(){
   const r=route(), v=$("#view");
   const focusedId=document.activeElement&&document.activeElement.id;
   if(r==="approve"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".qcard"))return; // don't clobber typing
-  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,strategy:vStrategy,activity:vActivity,playbook:vPlaybook,tests:vTests}[r]();
+  v.innerHTML={today:vToday,approve:vApprove,pipeline:vPipeline,prospects:vProspects,clients:vClients,strategy:vStrategy,activity:vActivity,playbook:vPlaybook,tests:vTests,search:vSearch}[r]();
+  const gq=$("#gq"); if(gq&&document.activeElement!==gq) gq.value=r==="search"?searchQ():"";
+  bindSearch();
   const pr=$("#pbRetry"); if(pr) pr.onclick=()=>{playbookMd=null;playbookErr=false;render()};
   const sp=$("#stratPdf"); if(sp) sp.onclick=()=>window.print();
   ["#stratRefresh","#stratRefresh2"].forEach(sel=>{const b=$(sel); if(b) b.onclick=()=>{strategyMd=null;strategyErr=false;render()}});
@@ -704,6 +841,7 @@ document.addEventListener("click",async e=>{
   const qf=t.closest("[data-qf]"); if(qf){qFilter=qf.dataset.qf;render();return}
   const mf=t.closest("[data-mf]"); if(mf){mFilter=mf.dataset.mf;render();return}
   const pbf=t.closest("[data-pbf]"); if(pbf){pbFilter=pbf.dataset.pbf;render();return}
+  if(t.closest("#askClaude")){const q=searchQ();if(q){t.closest("#askClaude").disabled=true;await askClaude(q)}return}
   const ci=t.closest("[data-cidx]"); if(ci){const i=+ci.dataset.cidx;await mutate(s=>{const c=s.clients[i];if(c)c.status=c.status==="Cancelled"?"Active":"Cancelled"},`Client status changed: ${state.clients[i]?.firm}`);return}
   const ack=t.closest("[data-ack]");
   if(ack){const id=ack.dataset.ack,p=byId(id);ack.disabled=true;if(await mutate(s=>{const x=s.prospects.find(q=>q.id===id);x.alertAck=new Date().toISOString()},`Seen: ${p.firm} alert acknowledged`))toast("Got it. Alerts stopped for this one");return}
