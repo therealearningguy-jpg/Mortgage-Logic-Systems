@@ -291,7 +291,7 @@ mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
       <button class="linkbtn" id="themeBtn">Switch theme</button>
       <button class="linkbtn" id="logoutBtn">Disconnect this device</button>
       <a href="/" style="color:inherit">mortgagelogicsystems.com ↗</a>
-      <span style="opacity:.6">App version 8 Dec · v9</span>
+      <span style="opacity:.6">App version 9 Dec · v10</span>
     </div>
   </aside>
   <main><div class="inner"><form class="gsearch no-print" id="gsearch" role="search"><input id="gq" type="search" autocomplete="off" placeholder="Search anything: a broker, a city, &quot;no-show&quot;, &quot;what should I do today&quot;… or ask a question" aria-label="Search"></form></div><div class="inner" id="view"></div></main>
@@ -453,8 +453,9 @@ function vApprove(){
   const items=all.filter(i=>(qFilter==="all"||i.p.channel===qFilter)&&mOk(i.p)).sort((a,b)=>(a.st==="Approved")-(b.st==="Approved")||(a.p.n||0)-(b.p.n||0));
   const drafts=all.filter(i=>i.st==="Draft").length, approved=all.filter(i=>i.st==="Approved").length;
   const chans=[...new Set(state.prospects.map(p=>p.channel))];
-  return `<div class="page-h"><div><h1>Approve</h1><p>Approved messages are sent automatically within the hour from yaqoob@ or the MLS accounts. Nothing is sent without your approval.</p></div>
-    ${drafts?`<button class="btn primary" data-act="approveall">Approve all ${drafts}</button>`:""}</div>
+  const autoOn=(state.settings||{}).autoApprove===true;
+  return `<div class="page-h"><div><h1>Approve</h1><p>${autoOn?"<b>Auto-send is ON:</b> every draft that passes Claude's checks goes out automatically within the hour (slowly, so nothing lands in spam). Only drafts marked Flagged wait for you.":"Approved messages are sent automatically within the hour from yaqoob@ or the MLS accounts. Nothing is sent without your approval."}</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${drafts?`<button class="btn primary" data-act="approveall">Approve all ${drafts}</button>`:""}<button class="btn${autoOn?"":" primary"}" data-act="autosend" aria-pressed="${autoOn}">${autoOn?"Auto-send: ON (turn off)":"Turn on Auto-send"}</button></div></div>
   ${approved?`<div class="note"><b>${approved} approved</b>, going out at the next hourly run (9am–11pm Pakistan time).</div>`:""}
   ${marketChips()}
   <div class="tools">${["all",...chans].map(ch=>`<button class="chip" data-qf="${esc(ch)}" aria-pressed="${qFilter===ch}">${esc(ch==="all"?"All channels":ch)}</button>`).join("")}</div>
@@ -846,6 +847,13 @@ document.addEventListener("click",async e=>{
   const ack=t.closest("[data-ack]");
   if(ack){const id=ack.dataset.ack,p=byId(id);ack.disabled=true;if(await mutate(s=>{const x=s.prospects.find(q=>q.id===id);x.alertAck=new Date().toISOString()},`Seen: ${p.firm} alert acknowledged`))toast("Got it. Alerts stopped for this one");return}
   const act=t.closest("[data-act]");
+  if(act&&act.dataset.act==="autosend"){
+    const on=!((state.settings||{}).autoApprove===true);
+    if(on&&!confirm("Turn on Auto-send?\n\nEvery draft Claude writes that passes the checks will go out automatically, without waiting for you. Drafts marked Flagged (prices, contracts, complaints, unsure facts) still wait for you. You can turn it off here any time."))return;
+    act.disabled=true; const now=new Date().toISOString();
+    const ok=await mutate(s=>{s.settings=s.settings||{};s.settings.autoApprove=on;s.settings.autoApproveAt=now},`APPROVAL: auto-send ${on?"ON":"OFF"} (standing approval for clean drafts)`);
+    if(ok)toast(on?"Auto-send is ON. Clean drafts go out within the hour":"Auto-send is OFF. Drafts wait for you again"); else act.disabled=false; return;
+  }
   if(act&&act.dataset.act==="approveall"){
     const n=queueItems().filter(i=>i.st==="Draft").length; if(!n)return;
     // capture any unsaved edits on screen first
