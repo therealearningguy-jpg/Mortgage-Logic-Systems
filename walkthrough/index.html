@@ -139,6 +139,10 @@ body.light .pipe .lc{background:#EEF2FA;color:#0E1424}
 body.light .pipe .col:last-child .lc{background:#DDF7EA}
 body.light .sys .hi{background:#FFF1E6}
 body.light .phone{box-shadow:0 2vw 4vw rgba(14,20,36,.18)}
+/* Video mode (?vid=1): content bigger and higher, bottom-left kept free for the face bubble */
+body.vid .scene{align-content:start;padding:6% 5% 4% 5%}
+body.vid .scene > *{zoom:1.12}
+body.vid .scene.center{align-content:start;padding-top:10%}
 body.rec .hud{opacity:0}
 body.rec .hint{display:none}
 body.rec:hover .hud{opacity:.15}
@@ -407,6 +411,7 @@ body.rec:hover .hud{opacity:.15}
   setTimeout(()=>document.getElementById("hint").style.opacity=0,5000);
   if(qs.get("rec")==="1") document.body.classList.add("rec");
   if(qs.get("theme")==="light") document.body.classList.add("light");
+  if(qs.get("vid")==="1") document.body.classList.add("vid");
   go((+location.hash.slice(1)||1)-1);
   if(qs.get("auto")==="1") toggleAuto();
 })();
